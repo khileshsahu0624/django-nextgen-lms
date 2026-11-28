@@ -1,0 +1,115 @@
+{% extends 'admin/layout/base.html' %}
+
+{% block title %}Video & Asset Library - LMS Admin{% endblock %}
+
+{% block content %}
+<div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; margin-bottom: 1.5rem; border-radius: 8px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+    <div>
+        <h1 style="font-size: 14px; color: #111827; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-photo-film" style="color: var(--admin-primary);"></i> Video & Digital Asset Library
+        </h1>
+        <p style="margin: 0.25rem 0 0 0; color: #64748b; font-size: 12px;">Central repository for lecture videos, PDFs, worksheets, and attachments.</p>
+    </div>
+    <button onclick="openModal('uploadAssetModal')" class="btn" style="background: var(--admin-primary); color: white; padding: 0.5rem 1.25rem; border-radius: 6px; font-weight: 600; font-size: 12px; border: none; cursor: pointer; display: flex; align-items: center; gap: 0.4rem;">
+        <i class="fa-solid fa-cloud-arrow-up"></i> Upload New Asset
+    </button>
+</div>
+
+<!-- Filter Tabs -->
+<div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem;">
+    <a href="?type=all" class="btn" style="padding: 0.4rem 1rem; border-radius: 20px; font-size: 12px; font-weight: 600; text-decoration: none; border: 1px solid #e2e8f0; {% if not request.GET.type or request.GET.type == 'all' %}background: var(--admin-primary); color: white; border-color: var(--admin-primary);{% else %}background: white; color: #64748b;{% endif %}">All Media</a>
+    <a href="?type=video" class="btn" style="padding: 0.4rem 1rem; border-radius: 20px; font-size: 12px; font-weight: 600; text-decoration: none; border: 1px solid #e2e8f0; {% if request.GET.type == 'video' %}background: var(--admin-primary); color: white; border-color: var(--admin-primary);{% else %}background: white; color: #64748b;{% endif %}"><i class="fa-solid fa-video"></i> Videos</a>
+    <a href="?type=document" class="btn" style="padding: 0.4rem 1rem; border-radius: 20px; font-size: 12px; font-weight: 600; text-decoration: none; border: 1px solid #e2e8f0; {% if request.GET.type == 'document' %}background: var(--admin-primary); color: white; border-color: var(--admin-primary);{% else %}background: white; color: #64748b;{% endif %}"><i class="fa-solid fa-file-pdf"></i> Documents</a>
+    <a href="?type=image" class="btn" style="padding: 0.4rem 1rem; border-radius: 20px; font-size: 12px; font-weight: 600; text-decoration: none; border: 1px solid #e2e8f0; {% if request.GET.type == 'image' %}background: var(--admin-primary); color: white; border-color: var(--admin-primary);{% else %}background: white; color: #64748b;{% endif %}"><i class="fa-solid fa-image"></i> Images</a>
+    <a href="?type=archive" class="btn" style="padding: 0.4rem 1rem; border-radius: 20px; font-size: 12px; font-weight: 600; text-decoration: none; border: 1px solid #e2e8f0; {% if request.GET.type == 'archive' %}background: var(--admin-primary); color: white; border-color: var(--admin-primary);{% else %}background: white; color: #64748b;{% endif %}"><i class="fa-solid fa-file-zipper"></i> ZIP Archives</a>
+</div>
+
+<!-- Assets Grid -->
+<div class="card" style="padding: 1.5rem; border-radius: 8px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+    {% if assets %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem;">
+        {% for asset in assets %}
+        <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem; background: #fff; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.2s;" onmouseover="this.style.boxShadow='0 4px 6px -1px rgba(0,0,0,0.08)'" onmouseout="this.style.boxShadow='none'">
+            <div>
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
+                    <span style="width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px;
+                        {% if asset.asset_type == 'video' %}background: #fee2e2; color: #ef4444;
+                        {% elif asset.asset_type == 'document' %}background: #dbeafe; color: #3b82f6;
+                        {% elif asset.asset_type == 'image' %}background: #dcfce7; color: #22c55e;
+                        {% else %}background: #f1f5f9; color: #64748b;{% endif %}">
+                        {% if asset.asset_type == 'video' %}<i class="fa-solid fa-play"></i>
+                        {% elif asset.asset_type == 'document' %}<i class="fa-solid fa-file-lines"></i>
+                        {% elif asset.asset_type == 'image' %}<i class="fa-solid fa-image"></i>
+                        {% else %}<i class="fa-solid fa-box-archive"></i>{% endif %}
+                    </span>
+                    <span style="font-size: 11px; color: #94a3b8; font-weight: 600;">{{ asset.file_size_display }}</span>
+                </div>
+                <h4 style="margin: 0 0 0.35rem 0; font-size: 13px; font-weight: 700; color: #0f172a; word-break: break-all;">{{ asset.title }}</h4>
+                <p style="margin: 0; font-size: 11px; color: #64748b;">Uploaded {{ asset.created_at|date:"M d, Y" }}</p>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.25rem; padding-top: 0.75rem; border-top: 1px solid #f1f5f9;">
+                <a href="{{ asset.file.url }}" target="_blank" style="color: var(--admin-primary); font-size: 11px; font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 0.25rem;">
+                    <i class="fa-solid fa-arrow-down"></i> Download
+                </a>
+                <form method="POST" action="{% url 'asset_delete' asset.id %}" onsubmit="return confirm('Delete this asset from library?');" style="margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" style="background: none; border: none; color: #ef4444; font-size: 12px; cursor: pointer;">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 4rem 2rem;">
+        <i class="fa-regular fa-folder-open" style="font-size: 3rem; color: #cbd5e1; margin-bottom: 1rem; display: block;"></i>
+        <h3 style="margin: 0 0 0.25rem 0; font-size: 15px; color: #0f172a; font-weight: 700;">Asset Library is Empty</h3>
+        <p style="margin: 0 0 1.25rem 0; color: #64748b; font-size: 12px;">Upload video lectures, PDF notes, and worksheets here to reuse across courses.</p>
+        <button onclick="openModal('uploadAssetModal')" class="btn" style="background: var(--admin-primary); color: white; padding: 0.5rem 1.25rem; border-radius: 6px; font-weight: 600; font-size: 12px; border: none; cursor: pointer;">
+            Upload First Asset
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Upload Modal -->
+<div id="uploadAssetModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(2px);">
+    <div style="background: #fff; width: 100%; max-width: 480px; border-radius: 12px; padding: 2rem; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h3 style="margin: 0; font-size: 14px; font-weight: 700;">Upload New Digital Asset</h3>
+            <button onclick="closeModal('uploadAssetModal')" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: #94a3b8;">&times;</button>
+        </div>
+        <form method="POST" action="{% url 'asset_upload' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div style="margin-bottom: 1.25rem;">
+                <label style="display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">Asset Title *</label>
+                <input type="text" name="title" required placeholder="e.g. React Cheatsheet PDF" style="width: 100%; padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 12px; box-sizing: border-box;">
+            </div>
+            <div style="margin-bottom: 1.25rem;">
+                <label style="display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">Asset Type</label>
+                <select name="asset_type" style="width: 100%; padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 12px; background: #fff; box-sizing: border-box;">
+                    <option value="video">Video (MP4, WebM)</option>
+                    <option value="document">Document (PDF, PPT, DOCX)</option>
+                    <option value="image">Image (PNG, JPG)</option>
+                    <option value="archive">ZIP / Code Archive</option>
+                </select>
+            </div>
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">Select File *</label>
+                <input type="file" name="file" required style="font-size: 12px; width: 100%;">
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                <button type="button" onclick="closeModal('uploadAssetModal')" style="padding: 0.5rem 1.25rem; border-radius: 6px; background: #f1f5f9; border: none; font-weight: 600; font-size: 12px; cursor: pointer;">Cancel</button>
+                <button type="submit" style="padding: 0.5rem 1.5rem; border-radius: 6px; background: var(--admin-primary); color: white; border: none; font-weight: 600; font-size: 12px; cursor: pointer;">Upload</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+</script>
+{% endblock %}

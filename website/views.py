@@ -17,6 +17,30 @@ from .forms import UserProfileForm
 from django.contrib import messages
 from django.shortcuts import redirect
 from django.contrib.auth import logout
+from functools import wraps
+
+def role_required(allowed_roles):
+    """
+    Decorator to restrict view access to specific roles.
+    Superusers always have access.
+    Unauthorized users are redirected to their own dashboard with a warning message.
+    """
+    def decorator(view_func):
+        @wraps(view_func)
+        def _wrapped_view(request, *args, **kwargs):
+            if not request.user.is_authenticated:
+                return redirect('landing_page')
+            if request.user.is_superuser:
+                return view_func(request, *args, **kwargs)
+                
+            role_name = request.user.role.name.lower() if hasattr(request.user, 'role') and request.user.role else ''
+            if any(role.lower() in role_name for role in allowed_roles):
+                return view_func(request, *args, **kwargs)
+                
+            messages.error(request, "Access Denied: You do not have permission to view that dashboard.")
+            return redirect('dashboard')
+        return _wrapped_view
+    return decorator
 
 @login_required(login_url='/')
 def dashboard_view(request):
@@ -30,14 +54,17 @@ def dashboard_view(request):
         return redirect('student_dashboard')
 
 @login_required(login_url='/')
+@role_required(['admin', 'superadmin', 'manager', 'head'])
 def admin_dashboard(request):
     return render(request, 'admin/dashboards/admin_dashboard.html')
 
 @login_required(login_url='/')
+@role_required(['instructor', 'teacher'])
 def instructor_dashboard(request):
     return render(request, 'admin/dashboards/instructor_dashboard.html')
 
 @login_required(login_url='/')
+@role_required(['student'])
 def student_dashboard(request):
     return render(request, 'admin/dashboards/student_dashboard.html')
 

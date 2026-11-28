@@ -71,6 +71,9 @@
                     </td>
                     <td style="padding: 1rem; text-align: right;">
                         <div style="display: flex; gap: 0.4rem; justify-content: flex-end;">
+                            <a href="{% url 'course_curriculum' course.id %}" title="Manage Curriculum (Chapters & Lessons)" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; background: #e0e7ff; color: var(--admin-primary); border-radius: 4px; text-decoration: none; transition: all 0.2s; border: 1px solid #c7d2fe;" onmouseover="this.style.background='#c7d2fe'" onmouseout="this.style.background='#e0e7ff'">
+                                <i class="fa-solid fa-layer-group" style="font-size: 11px;"></i>
+                            </a>
                             <a href="{% url 'course_update' course.id %}" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; background: #f1f5f9; color: #475569; border-radius: 4px; text-decoration: none; transition: all 0.2s; border: 1px solid #e2e8f0;" onmouseover="this.style.background='#e2e8f0'; this.style.color='#0f172a'" onmouseout="this.style.background='#f1f5f9'; this.style.color='#475569'">
                                 <i class="fa-solid fa-pen" style="font-size: 11px;"></i>
                             </a>

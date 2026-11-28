@@ -72,6 +72,11 @@ class CustomUser(AbstractUser):
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['username', 'phone_number', 'first_name', 'last_name']
 
+    def save(self, *args, **kwargs):
+        if not self.username and self.email:
+            self.username = self.email
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return f"{self.email} ({self.role.name if self.role else 'No Role'})"
 

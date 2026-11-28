@@ -37,9 +37,11 @@ def sidebar_menu(request):
     try:
         users_count = CustomUser.objects.count()
         courses_count = Course.objects.count()
+        pending_count = Course.objects.filter(course_status='draft').count()
     except Exception:
         users_count = 0
         courses_count = 0
+        pending_count = 0
 
     for category in categories:
         permitted_modules = []
@@ -74,6 +76,10 @@ def sidebar_menu(request):
                 module.badge_count = users_count
                 module.badge_color = '#e0f2fe'
                 module.badge_text_color = '#0369a1'
+            elif 'pending' in m_name or 'approval' in m_name:
+                module.badge_count = pending_count if pending_count > 0 else None
+                module.badge_color = '#fef3c7'
+                module.badge_text_color = '#b45309'
             elif 'course' in m_name:
                 module.badge_count = courses_count
                 module.badge_color = '#ecfdf5'

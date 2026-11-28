@@ -1,0 +1,225 @@
+{% extends 'admin/layout/base.html' %}
+
+{% block title %}Curriculum Builder - {{ course.course_title }}{% endblock %}
+
+{% block content %}
+<style>
+    .curriculum-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #fff;
+        padding: 1.25rem 2rem;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        margin-bottom: 2rem;
+    }
+    .section-card {
+        background: #fff;
+        border: 1px solid var(--admin-border);
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        overflow: hidden;
+    }
+    .section-header {
+        background: #f8fafc;
+        padding: 1rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--admin-border);
+    }
+    .lesson-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #f1f5f9;
+        transition: background 0.15s ease;
+    }
+    .lesson-item:hover {
+        background: #fafaf9;
+    }
+    .lesson-item:last-child {
+        border-bottom: none;
+    }
+    .badge-type {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.6rem;
+        border-radius: 6px;
+        font-weight: 700;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+    .badge-video { background: #fee2e2; color: #dc2626; }
+    .badge-document { background: #dbeafe; color: #2563eb; }
+    .badge-text { background: #fef3c7; color: #d97706; }
+    .badge-quiz { background: #dcfce7; color: #16a34a; }
+</style>
+
+<!-- Header -->
+<div class="curriculum-header">
+    <div>
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+            <a href="{% url 'course_list' %}" style="color: #64748b; text-decoration: none; font-size: 0.875rem;"><i class="fa-solid fa-arrow-left"></i> Courses</a>
+            <span style="color: #cbd5e1;">/</span>
+            <span style="color: #0f172a; font-weight: 600; font-size: 0.875rem;">Curriculum</span>
+        </div>
+        <h1 style="font-size: 1.35rem; font-weight: 800; color: #0f172a; margin: 0;">{{ course.course_title }}</h1>
+        <p style="margin: 0.25rem 0 0 0; color: #64748b; font-size: 0.875rem;">
+            <span><i class="fa-solid fa-layer-group" style="color: var(--admin-primary);"></i> {{ sections.count }} Sections</span>
+            <span style="margin: 0 0.5rem;">•</span>
+            <span><i class="fa-solid fa-play-circle" style="color: #10b981;"></i> {{ course.sections.all|length }} Total Modules</span>
+        </p>
+    </div>
+    <div style="display: flex; gap: 0.75rem;">
+        <button onclick="openModal('addSectionModal')" class="btn" style="background: var(--admin-primary); color: white; padding: 0.6rem 1.25rem; border-radius: 8px; font-weight: 600; font-size: 0.875rem; border: none; cursor: pointer; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-plus"></i> Add New Section
+        </button>
+    </div>
+</div>
+
+<!-- Sections Accordion List -->
+{% if sections %}
+    {% for section in sections %}
+    <div class="section-card">
+        <div class="section-header">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <span style="background: #e0e7ff; color: var(--admin-primary); font-weight: 700; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem;">
+                    {{ section.order }}
+                </span>
+                <div>
+                    <h3 style="margin: 0; font-size: 1rem; font-weight: 700; color: #0f172a;">{{ section.title }}</h3>
+                    {% if section.description %}
+                    <p style="margin: 0.2rem 0 0 0; font-size: 0.8125rem; color: #64748b;">{{ section.description }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span style="font-size: 0.8125rem; color: #64748b; margin-right: 0.5rem;">
+                    {{ section.lessons.count }} Lesson{{ section.lessons.count|pluralize }}
+                </span>
+                <a href="{% url 'lesson_create' section.id %}" class="btn" style="background: #eef2ff; color: var(--admin-primary); padding: 0.4rem 0.9rem; border-radius: 6px; font-size: 0.8rem; font-weight: 600; text-decoration: none;">
+                    <i class="fa-solid fa-plus"></i> Add Lesson
+                </a>
+                <form method="POST" action="{% url 'section_delete' section.id %}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this section and all its lessons?');">
+                    {% csrf_token %}
+                    <button type="submit" style="background: none; border: none; color: #ef4444; padding: 0.4rem; cursor: pointer; font-size: 0.875rem;" title="Delete Section">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Lessons Under Section -->
+        <div class="lessons-container">
+            {% if section.lessons.all %}
+                {% for lesson in section.lessons.all %}
+                <div class="lesson-item">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <span style="color: #94a3b8; font-size: 0.8rem; width: 20px;">{{ lesson.order }}.</span>
+                        
+                        {% if lesson.lesson_type == 'video' %}
+                            <span class="badge-type badge-video"><i class="fa-solid fa-circle-play"></i> Video</span>
+                        {% elif lesson.lesson_type == 'document' %}
+                            <span class="badge-type badge-document"><i class="fa-solid fa-file-pdf"></i> PDF</span>
+                        {% elif lesson.lesson_type == 'quiz' %}
+                            <span class="badge-type badge-quiz"><i class="fa-solid fa-circle-question"></i> Quiz</span>
+                        {% else %}
+                            <span class="badge-type badge-text"><i class="fa-solid fa-file-lines"></i> Article</span>
+                        {% endif %}
+
+                        <div>
+                            <span style="font-weight: 600; font-size: 0.9rem; color: #1e293b;">{{ lesson.title }}</span>
+                            {% if lesson.is_free_preview %}
+                            <span style="background: #f1f5f9; color: #0284c7; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 700; margin-left: 0.5rem;">Free Preview</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 1.25rem;">
+                        {% if lesson.duration_minutes %}
+                        <span style="font-size: 0.8125rem; color: #64748b;"><i class="fa-regular fa-clock"></i> {{ lesson.duration_minutes }} mins</span>
+                        {% endif %}
+
+                        <div style="display: flex; gap: 0.5rem;">
+                            <a href="{% url 'lesson_update' lesson.id %}" style="width: 28px; height: 28px; border-radius: 6px; background: #f1f5f9; color: #475569; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 0.8rem;">
+                                <i class="fa-solid fa-pen"></i>
+                            </a>
+                            <form method="POST" action="{% url 'lesson_delete' lesson.id %}" style="display: inline;" onsubmit="return confirm('Delete this lesson?');">
+                                {% csrf_token %}
+                                <button type="submit" style="width: 28px; height: 28px; border-radius: 6px; background: #fee2e2; color: #ef4444; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.8rem;">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="padding: 2rem; text-align: center; color: #94a3b8; font-size: 0.875rem;">
+                    <i class="fa-regular fa-folder-open" style="font-size: 1.5rem; margin-bottom: 0.5rem; display: block;"></i>
+                    No lessons in this section yet. Click <strong>"Add Lesson"</strong> to create the first one.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div style="background: #fff; border-radius: 12px; padding: 4rem 2rem; text-align: center; border: 1px dashed var(--admin-border);">
+        <div style="width: 64px; height: 64px; border-radius: 50%; background: #e0e7ff; color: var(--admin-primary); display: flex; align-items: center; justify-content: center; font-size: 1.75rem; margin: 0 auto 1.25rem auto;">
+            <i class="fa-solid fa-cubes"></i>
+        </div>
+        <h2 style="font-size: 1.25rem; font-weight: 700; color: #0f172a; margin-bottom: 0.5rem;">No Curriculum Built Yet</h2>
+        <p style="color: #64748b; font-size: 0.95rem; max-width: 450px; margin: 0 auto 1.5rem auto;">
+            Start structuring this course by adding Chapters or Sections, then populate them with videos, lecture notes, and quizzes.
+        </p>
+        <button onclick="openModal('addSectionModal')" class="btn" style="background: var(--admin-primary); color: white; padding: 0.75rem 1.75rem; border-radius: 8px; font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer;">
+            <i class="fa-solid fa-plus"></i> Add First Section
+        </button>
+    </div>
+{% endif %}
+
+<!-- Add Section Modal -->
+<div id="addSectionModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(2px);">
+    <div style="background: #fff; width: 100%; max-width: 480px; border-radius: 16px; padding: 2rem; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700;">Add Course Section</h3>
+            <button onclick="closeModal('addSectionModal')" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: #94a3b8;">&times;</button>
+        </div>
+        <form method="POST" action="{% url 'section_create' course.id %}">
+            {% csrf_token %}
+            <div style="margin-bottom: 1.25rem;">
+                <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">Section Title *</label>
+                <input type="text" name="title" required placeholder="e.g. Module 1: Getting Started" style="width: 100%; padding: 0.6rem 0.9rem; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.9rem; box-sizing: border-box;">
+            </div>
+            <div style="margin-bottom: 1.25rem;">
+                <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">Description (Optional)</label>
+                <textarea name="description" rows="2" placeholder="Brief summary of topics covered in this section..." style="width: 100%; padding: 0.6rem 0.9rem; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.9rem; box-sizing: border-box;"></textarea>
+            </div>
+            <div style="margin-bottom: 1.5rem; display: flex; gap: 1rem;">
+                <div style="flex: 1;">
+                    <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">Order Sequence</label>
+                    <input type="number" name="order" value="{{ sections.count|add:1 }}" min="1" style="width: 100%; padding: 0.6rem 0.9rem; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.9rem; box-sizing: border-box;">
+                </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                <button type="button" onclick="closeModal('addSectionModal')" style="padding: 0.6rem 1.25rem; border-radius: 8px; background: #f1f5f9; border: none; font-weight: 600; font-size: 0.875rem; cursor: pointer;">Cancel</button>
+                <button type="submit" style="padding: 0.6rem 1.5rem; border-radius: 8px; background: var(--admin-primary); color: white; border: none; font-weight: 600; font-size: 0.875rem; cursor: pointer;">Save Section</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openModal(id) {
+        document.getElementById(id).style.display = 'flex';
+    }
+    function closeModal(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+</script>
+{% endblock %}

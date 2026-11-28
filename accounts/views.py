@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from .forms import InstructorCreationForm, InstructorChangeForm, StudentCreationForm, StudentChangeForm, UserCreationForm, UserChangeForm
 from django.urls import reverse_lazy
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
@@ -28,6 +28,12 @@ class AdminRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
             role_name = self.request.user.role.name.lower()
             return 'admin' in role_name or 'manager' in role_name or 'head' in role_name
         return False
+
+    def handle_no_permission(self):
+        if not self.request.user.is_authenticated:
+            return redirect('landing_page')
+        messages.error(self.request, "Access Denied: You do not have permission to access that section.")
+        return redirect('dashboard')
 
 # USER CRUD VIEWS
 # ==========================================
@@ -202,8 +208,17 @@ class RoleDeleteView(AdminRequiredMixin, DeleteView):
     def form_valid(self, form):
         role_name = self.object.name.lower()
         if role_name in ['superadmin', 'admin', 'administrator']:
-            messages.error(self.request, f"The '{self.object.name}' role is protected and cannot be deleted.")
+            messages.error(self.request, f"The '{self.object.name}' role is system-protected and cannot be deleted.")
             return redirect('role_list')
+            
+        assigned_users_count = self.object.users.count()
+        if assigned_users_count > 0:
+            messages.error(
+                self.request, 
+                f"Cannot delete role '{self.object.name}' because {assigned_users_count} user(s) are currently assigned to it. Please re-assign them to another role first."
+            )
+            return redirect('role_list')
+            
         messages.success(self.request, f"Role '{self.object.name}' deleted successfully!")
         return super().form_valid(form)
 
@@ -436,6 +451,17 @@ def api_delete_role(request, role_id):
     if request.method == 'DELETE' or request.method == 'POST':
         try:
             role = Role.objects.get(id=role_id)
+            role_name = role.name.lower()
+            if role_name in ['superadmin', 'admin', 'administrator']:
+                return JsonResponse({'status': 'error', 'message': f"The '{role.name}' role is system-protected and cannot be deleted."})
+                
+            assigned_users_count = role.users.count()
+            if assigned_users_count > 0:
+                return JsonResponse({
+                    'status': 'error', 
+                    'message': f"Cannot delete role '{role.name}' because {assigned_users_count} user(s) are currently assigned to it. Please re-assign them first."
+                })
+                
             role.delete()
             return JsonResponse({'status': 'success', 'message': 'Role deleted successfully'})
         except Role.DoesNotExist:

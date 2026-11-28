@@ -10,9 +10,21 @@
         </div>
         
         <h1 style="font-size: 1.5rem; color: #111827; font-weight: 700; margin-bottom: 0.5rem;">Delete Role</h1>
+        
+        {% if object.users.count > 0 %}
+        <div style="background-color: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1.5rem; text-align: left; font-size: 0.9rem;">
+            <i class="fa-solid fa-circle-exclamation" style="margin-right: 0.5rem;"></i>
+            <strong>Cannot Delete:</strong> There are currently <strong>{{ object.users.count }}</strong> user(s) assigned to this role. You must reassign or remove them before deleting this role.
+        </div>
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+            <a href="{% url 'role_list' %}" style="padding: 0.75rem 1.5rem; background: var(--admin-primary); color: white; border-radius: 0.5rem; text-decoration: none; font-weight: 600; font-size: 0.875rem;">
+                Back to Roles
+            </a>
+        </div>
+        {% else %}
         <p style="color: #4b5563; font-size: 1rem; margin-bottom: 2rem; line-height: 1.5;">
             Are you sure you want to delete the role <strong>"{{ object.name }}"</strong>?<br>
-            This action cannot be undone and may affect users assigned to this role.
+            This action cannot be undone.
         </p>
 
         <form method="POST">
@@ -26,6 +38,7 @@
                 </button>
             </div>
         </form>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

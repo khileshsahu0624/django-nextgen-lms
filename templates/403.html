@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>403 - Access Denied | NextGen LMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --dark: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            color: var(--dark);
+        }
+
+        .error-card {
+            background: #ffffff;
+            max-width: 540px;
+            width: 100%;
+            border-radius: 20px;
+            padding: 3.5rem 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(79, 70, 229, 0.12), 0 0 0 1px rgba(226, 232, 240, 0.8);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .icon-wrapper {
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            background: #fee2e2;
+            color: #ef4444;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto 1.75rem auto;
+            box-shadow: 0 10px 20px -5px rgba(239, 68, 68, 0.25);
+            position: relative;
+        }
+
+        .badge-403 {
+            display: inline-block;
+            background: #f1f5f9;
+            color: #475569;
+            padding: 0.35rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.8125rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-size: 1.875rem;
+            font-weight: 800;
+            color: #111827;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.02em;
+        }
+
+        p {
+            color: var(--muted);
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 2.25rem;
+        }
+
+        .role-indicator {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.875rem 1.25rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.875rem;
+        }
+
+        .role-indicator span:first-child {
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .role-tag {
+            background: #e0e7ff;
+            color: var(--primary);
+            padding: 0.2rem 0.75rem;
+            border-radius: 6px;
+            font-weight: 700;
+            text-transform: capitalize;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 0.875rem 1.75rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-outline {
+            background: white;
+            color: #334155;
+            border: 1px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            background: #f8fafc;
+            color: #0f172a;
+        }
+    </style>
+</head>
+<body>
+    <div class="error-card">
+        <div class="icon-wrapper">
+            <i class="fa-solid fa-shield-halved"></i>
+        </div>
+
+        <span class="badge-403">Error 403 • Restricted Area</span>
+        <h1>Access Denied</h1>
+        <p>You don't have the required administrative permissions to access this page or resource.</p>
+
+        {% if user.is_authenticated %}
+        <div class="role-indicator">
+            <span>Signed in as <strong>{{ user.email }}</strong></span>
+            <span class="role-tag">{{ user.role.name|default:"Student / User" }}</span>
+        </div>
+        {% endif %}
+
+        <div class="btn-group">
+            <a href="javascript:history.back()" class="btn btn-outline">
+                <i class="fa-solid fa-arrow-left"></i> Go Back
+            </a>
+            <a href="{% url 'dashboard' %}" class="btn btn-primary">
+                <i class="fa-solid fa-house"></i> My Dashboard
+            </a>
+        </div>
+    </div>
+</body>
+</html>

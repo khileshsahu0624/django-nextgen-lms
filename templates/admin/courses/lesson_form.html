@@ -1,0 +1,118 @@
+{% extends 'admin/layout/base.html' %}
+
+{% block title %}{% if object %}Edit Lesson{% else %}Add Lesson{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; margin-bottom: 1.5rem; border-radius: 8px; background: #fff;">
+    <div>
+        <span style="font-size: 0.8125rem; color: #64748b;">Section: <strong>{{ section.title }}</strong></span>
+        <h1 style="font-size: 1.25rem; font-weight: 700; color: #111827; margin: 0.2rem 0 0 0;">
+            {% if object %}Edit Lesson: {{ object.title }}{% else %}Add New Lesson{% endif %}
+        </h1>
+    </div>
+    <a href="{% url 'course_curriculum' section.course_id %}" class="btn" style="border: 1px solid #e5e7eb; background: #fff; color: #374151; padding: 0.4rem 1rem; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 12px;">
+        <i class="fa-solid fa-arrow-left"></i> Back to Curriculum
+    </a>
+</div>
+
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="card" style="background: #fff; border-radius: 12px; padding: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+        
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+            <!-- Left: Main Info -->
+            <div>
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.4rem; color: #334155;">Lesson Title *</label>
+                    <input type="text" name="title" value="{{ form.title.value|default:'' }}" required placeholder="e.g. Introduction to Variables and Data Types" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.95rem; box-sizing: border-box;">
+                    {% if form.title.errors %}<div style="color: #ef4444; font-size: 0.8rem; margin-top: 0.25rem;">{{ form.title.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.4rem; color: #334155;">Lesson Content Type *</label>
+                    <select name="lesson_type" id="lesson_type" onchange="toggleLessonTypeFields()" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.9rem; background: #fff; box-sizing: border-box;">
+                        <option value="video" {% if form.lesson_type.value == 'video' %}selected{% endif %}>📹 Video Lesson (YouTube, Vimeo or MP4)</option>
+                        <option value="document" {% if form.lesson_type.value == 'document' %}selected{% endif %}>📄 PDF Document / Lecture Notes</option>
+                        <option value="text" {% if form.lesson_type.value == 'text' %}selected{% endif %}>📝 Article / Rich Text</option>
+                        <option value="quiz" {% if form.lesson_type.value == 'quiz' %}selected{% endif %}>❓ Quiz / Assessment</option>
+                    </select>
+                </div>
+
+                <!-- Video Fields -->
+                <div id="video_fields" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.5rem;">
+                    <div style="margin-bottom: 1rem;">
+                        <label style="display: block; font-weight: 600; font-size: 0.8125rem; margin-bottom: 0.35rem; color: #334155;">Video URL (YouTube / Vimeo / CDN link)</label>
+                        <input type="url" name="video_url" value="{{ form.video_url.value|default:'' }}" placeholder="https://www.youtube.com/watch?v=..." style="width: 100%; padding: 0.65rem; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.875rem; box-sizing: border-box;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-weight: 600; font-size: 0.8125rem; margin-bottom: 0.35rem; color: #334155;">Or Upload MP4 Video File</label>
+                        <input type="file" name="video_file" accept="video/*" style="font-size: 0.875rem;">
+                    </div>
+                </div>
+
+                <!-- Document Fields -->
+                <div id="document_fields" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.5rem; display: none;">
+                    <label style="display: block; font-weight: 600; font-size: 0.8125rem; margin-bottom: 0.35rem; color: #334155;">Attach PDF / Slide Notes</label>
+                    <input type="file" name="document_file" accept=".pdf,.doc,.docx,.ppt,.pptx" style="font-size: 0.875rem;">
+                </div>
+
+                <!-- Text / Article Fields -->
+                <div id="text_fields" style="margin-bottom: 1.5rem; display: none;">
+                    <label style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.4rem; color: #334155;">Lesson Notes / Text Content</label>
+                    <textarea name="content" rows="6" placeholder="Enter lesson notes, code snippets, or tutorial text..." style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.9rem; box-sizing: border-box;">{{ form.content.value|default:'' }}</textarea>
+                </div>
+            </div>
+
+            <!-- Right: Settings -->
+            <div>
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem;">
+                    <h3 style="margin: 0 0 1rem 0; font-size: 0.95rem; font-weight: 700; color: #1e293b;">Lesson Settings</h3>
+                    
+                    <div style="margin-bottom: 1rem;">
+                        <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #475569; margin-bottom: 0.35rem;">Duration (Minutes)</label>
+                        <input type="number" name="duration_minutes" value="{{ form.duration_minutes.value|default:10 }}" min="0" style="width: 100%; padding: 0.6rem; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.875rem; box-sizing: border-box;">
+                    </div>
+
+                    <div style="margin-bottom: 1.25rem;">
+                        <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #475569; margin-bottom: 0.35rem;">Sequence Order</label>
+                        <input type="number" name="order" value="{{ form.order.value|default:1 }}" min="1" style="width: 100%; padding: 0.6rem; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.875rem; box-sizing: border-box;">
+                    </div>
+
+                    <div style="margin-bottom: 1rem;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.85rem; font-weight: 600; color: #334155;">
+                            <input type="checkbox" name="is_free_preview" {% if form.is_free_preview.value %}checked{% endif %}>
+                            <span>Free Preview (Sample Lesson)</span>
+                        </label>
+                        <span style="font-size: 0.75rem; color: #94a3b8; display: block; margin-top: 0.2rem; margin-left: 1.5rem;">Unenrolled visitors can preview this video.</span>
+                    </div>
+
+                    <div>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.85rem; font-weight: 600; color: #334155;">
+                            <input type="checkbox" name="is_active" {% if form.is_active.value or not object %}checked{% endif %}>
+                            <span>Publish Lesson (Active)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                    <button type="submit" class="btn" style="background: var(--admin-primary); color: white; padding: 0.75rem; border-radius: 8px; font-weight: 600; border: none; cursor: pointer; font-size: 0.9rem;">
+                        <i class="fa-solid fa-check"></i> {% if object %}Save Changes{% else %}Create Lesson{% endif %}
+                    </button>
+                    <a href="{% url 'course_curriculum' section.course_id %}" style="text-align: center; color: #64748b; text-decoration: none; font-size: 0.85rem; font-weight: 600;">Cancel</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</form>
+
+<script>
+    function toggleLessonTypeFields() {
+        const type = document.getElementById('lesson_type').value;
+        document.getElementById('video_fields').style.display = (type === 'video') ? 'block' : 'none';
+        document.getElementById('document_fields').style.display = (type === 'document') ? 'block' : 'none';
+        document.getElementById('text_fields').style.display = (type === 'text') ? 'block' : 'none';
+    }
+    document.addEventListener('DOMContentLoaded', toggleLessonTypeFields);
+</script>
+{% endblock %}

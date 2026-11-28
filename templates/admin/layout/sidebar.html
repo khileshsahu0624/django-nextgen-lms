@@ -13,25 +13,7 @@
     </div>
 
     <!-- User Profile Strip inside Sidebar -->
-    {% if request.user.is_authenticated %}
-    <div class="sidebar-user-strip" style="padding: 0.85rem 1.25rem; border-bottom: 1px solid #f1f5f9; background: #fafafa; display: flex; align-items: center; gap: 0.75rem;">
-        <div style="width: 32px; height: 32px; border-radius: 50%; background: #e0e7ff; color: var(--admin-primary); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px; flex-shrink: 0; overflow: hidden; border: 1.5px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
-            {% if request.user.profile_photo %}
-                <img src="{{ request.user.profile_photo.url }}" style="width: 100%; height: 100%; object-fit: cover;">
-            {% else %}
-                {{ request.user.first_name|default:request.user.username|make_list|first|upper }}
-            {% endif %}
-        </div>
-        <div class="sidebar-header-text" style="overflow: hidden; flex: 1;">
-            <div style="font-size: 12px; font-weight: 700; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                {{ request.user.get_full_name|default:request.user.username }}
-            </div>
-            <div style="font-size: 10px; color: var(--admin-primary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em;">
-                {{ request.user.role.name|default:"Administrator" }}
-            </div>
-        </div>
-    </div>
-    {% endif %}
+
 
     <!-- Sidebar Custom CSS -->
     <style>

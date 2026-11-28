@@ -131,11 +131,11 @@
     
     <!-- Filter Bar -->
     <div class="filter-bar">
-      <button class="filter-btn active" onclick="filterCourses('all')">All Courses</button>
-      <button class="filter-btn" onclick="filterCourses('development')">Development</button>
-      <button class="filter-btn" onclick="filterCourses('design')">Design</button>
-      <button class="filter-btn" onclick="filterCourses('data')">Data Science</button>
-      <button class="filter-btn" onclick="filterCourses('business')">Business</button>
+      <button class="filter-btn active" data-filter="all" onclick="filterCourses('all')">All Courses</button>
+      <button class="filter-btn" data-filter="development" onclick="filterCourses('development')">Development</button>
+      <button class="filter-btn" data-filter="design" onclick="filterCourses('design')">Design</button>
+      <button class="filter-btn" data-filter="data" onclick="filterCourses('data')">Data Science</button>
+      <button class="filter-btn" data-filter="business" onclick="filterCourses('business')">Business</button>
     </div>
 
     <!-- Massive Course Grid -->
@@ -306,7 +306,7 @@
 </section>
 
 <!-- 5. Instructors Network -->
-<section class="instructors">
+<section class="instructors" id="instructors">
   <div class="container">
     <h2 class="section-title">Learn from the very best</h2>
     <p class="section-subtitle">Our instructors are active industry leaders from top global and Indian companies.</p>
@@ -411,8 +411,12 @@
   // Simple Course Filter Logic
   function filterCourses(category) {
     // Update active button
-    document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-    event.target.classList.add('active');
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.classList.remove('active');
+      if (btn.getAttribute('data-filter') === category) {
+        btn.classList.add('active');
+      }
+    });
 
     // Filter courses
     const courses = document.querySelectorAll('.course-card');

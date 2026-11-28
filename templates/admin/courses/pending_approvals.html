@@ -1,0 +1,78 @@
+{% extends 'admin/layout/base.html' %}
+
+{% block title %}Course Approvals - LMS Admin{% endblock %}
+
+{% block content %}
+<div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; margin-bottom: 1.5rem; border-radius: 8px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+    <div>
+        <h1 style="font-size: 14px; color: #111827; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-clock-rotate-left" style="color: #f59e0b;"></i> Pending Course Approvals
+        </h1>
+        <p style="margin: 0.25rem 0 0 0; color: #64748b; font-size: 12px;">Courses submitted by instructors awaiting administrative verification before publication.</p>
+    </div>
+    <span style="background: #fef3c7; color: #b45309; padding: 0.35rem 0.85rem; border-radius: 20px; font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; gap: 0.4rem;">
+        <i class="fa-solid fa-hourglass-half"></i> {{ courses.count }} Awaiting Review
+    </span>
+</div>
+
+<div class="card" style="padding: 1.5rem; border-radius: 8px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.05); overflow: hidden;">
+    {% if courses %}
+    <div style="overflow-x: auto;">
+        <table class="datatable" style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead style="background: #f8fafc; border-bottom: 2px solid #e2e8f0;">
+                <tr>
+                    <th style="padding: 0.75rem 1rem; font-size: 11px; color: #475569; text-transform: uppercase; font-weight: 700;">Course</th>
+                    <th style="padding: 0.75rem 1rem; font-size: 11px; color: #475569; text-transform: uppercase; font-weight: 700;">Instructor</th>
+                    <th style="padding: 0.75rem 1rem; font-size: 11px; color: #475569; text-transform: uppercase; font-weight: 700;">Category</th>
+                    <th style="padding: 0.75rem 1rem; font-size: 11px; color: #475569; text-transform: uppercase; font-weight: 700;">Price</th>
+                    <th style="padding: 0.75rem 1rem; font-size: 11px; color: #475569; text-transform: uppercase; font-weight: 700;">Submitted On</th>
+                    <th style="padding: 0.75rem 1rem; font-size: 11px; color: #475569; text-transform: uppercase; font-weight: 700; text-align: right;">Review Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in courses %}
+                <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <td style="padding: 1rem;">
+                        <div style="font-weight: 700; font-size: 13px; color: #0f172a;">{{ course.course_title }}</div>
+                        <a href="{% url 'course_curriculum' course.id %}" target="_blank" style="color: var(--admin-primary); font-size: 11px; text-decoration: none; font-weight: 600;">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> Inspect Curriculum
+                        </a>
+                    </td>
+                    <td style="padding: 1rem; font-size: 12px; color: #334155;">
+                        {{ course.course_instructor.get_full_name|default:course.course_instructor.email|default:"Not Assigned" }}
+                    </td>
+                    <td style="padding: 1rem; font-size: 12px; color: #64748b;">
+                        {{ course.course_category.name|default:"General" }}
+                    </td>
+                    <td style="padding: 1rem; font-size: 12px; font-weight: 700; color: #0f172a;">
+                        {% if course.course_is_free %}Free{% else %}₹{{ course.course_price }}{% endif %}
+                    </td>
+                    <td style="padding: 1rem; font-size: 12px; color: #64748b;">
+                        {{ course.created_at|date:"M d, Y" }}
+                    </td>
+                    <td style="padding: 1rem; text-align: right;">
+                        <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                            <a href="{% url 'approve_course' course.id %}" onclick="return confirm('Approve and publish this course to student portal?');" class="btn" style="background: #10b981; color: white; padding: 0.35rem 0.8rem; border-radius: 6px; font-size: 11px; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 0.3rem;">
+                                <i class="fa-solid fa-check"></i> Approve
+                            </a>
+                            <a href="{% url 'reject_course' course.id %}" onclick="return confirm('Reject this course?');" class="btn" style="background: #fee2e2; color: #dc2626; padding: 0.35rem 0.8rem; border-radius: 6px; font-size: 11px; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 0.3rem;">
+                                <i class="fa-solid fa-xmark"></i> Reject
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 4rem 2rem;">
+        <div style="width: 56px; height: 56px; border-radius: 50%; background: #dcfce7; color: #16a34a; display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 1rem auto;">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <h3 style="margin: 0 0 0.25rem 0; font-size: 15px; color: #0f172a; font-weight: 700;">All Clear!</h3>
+        <p style="margin: 0; color: #64748b; font-size: 12px;">There are no courses pending review. All submitted courses are approved or live.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -484,6 +484,37 @@
                 {% endfor %}
             {% endif %}
         });
+
+        // Global Date Input Guard against invalid years like 0001
+        document.addEventListener('input', function(e) {
+            if (e.target && (e.target.type === 'date' || e.target.type === 'datetime-local')) {
+                const val = e.target.value;
+                if (val) {
+                    const year = parseInt(val.split('-')[0], 10);
+                    if (!isNaN(year) && year < 1900 && val.split('-')[0].length >= 4) {
+                        e.target.setCustomValidity('Please enter a valid realistic year (1920 or later).');
+                        e.target.reportValidity();
+                    } else {
+                        e.target.setCustomValidity('');
+                    }
+                } else {
+                    e.target.setCustomValidity('');
+                }
+            }
+        });
+
+        document.addEventListener('change', function(e) {
+            if (e.target && (e.target.type === 'date' || e.target.type === 'datetime-local')) {
+                const val = e.target.value;
+                if (val) {
+                    const year = parseInt(val.split('-')[0], 10);
+                    if (!isNaN(year) && year < 1920) {
+                        e.target.value = '';
+                        showNotification('Invalid date: Year cannot be less than 1920.', 'error');
+                    }
+                }
+            }
+        });
     </script>
 </body>
 </html>

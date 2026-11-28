@@ -160,12 +160,12 @@
                 </div>
                 <div>
                     <label class="form-label">Enrollment Start Date</label>
-                    <input type="datetime-local" name="course_enrollment_start_date" value="{{ form.course_enrollment_start_date.value|default_if_none:'' }}" style="width: 100%; padding: 0.5rem 0.75rem; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; outline: none;">
+                    <input type="datetime-local" name="course_enrollment_start_date" value="{{ form.course_enrollment_start_date.value|default_if_none:'' }}" min="2000-01-01T00:00" max="2035-12-31T23:59" style="width: 100%; padding: 0.5rem 0.75rem; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; outline: none;">
                     {% if form.course_enrollment_start_date.errors %}<div class="form-error">{{ form.course_enrollment_start_date.errors.0 }}</div>{% endif %}
                 </div>
                 <div>
                     <label class="form-label">Enrollment End Date</label>
-                    <input type="datetime-local" name="course_enrollment_end_date" value="{{ form.course_enrollment_end_date.value|default_if_none:'' }}" style="width: 100%; padding: 0.5rem 0.75rem; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; outline: none;">
+                    <input type="datetime-local" name="course_enrollment_end_date" value="{{ form.course_enrollment_end_date.value|default_if_none:'' }}" min="2000-01-01T00:00" max="2035-12-31T23:59" style="width: 100%; padding: 0.5rem 0.75rem; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; outline: none;">
                     {% if form.course_enrollment_end_date.errors %}<div class="form-error">{{ form.course_enrollment_end_date.errors.0 }}</div>{% endif %}
                 </div>
             </div>

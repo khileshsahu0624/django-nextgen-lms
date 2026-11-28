@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Official Certificate of Completion - {{ cert.certificate_id }}</title>
+    <!-- Executive Luxury Typography Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Great+Vibes&family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <style>
+      *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: radial-gradient(circle at 50% 10%, #1e293b 0%, #090d16 100%);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 2.5rem 1rem;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        color: #1e3a8a;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      /* Control Toolbar */
+      .action-toolbar {
+        max-width: 1040px;
+        width: 100%;
+        margin-bottom: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(15, 23, 42, 0.85);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        padding: 0.9rem 1.8rem;
+        border-radius: 14px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        z-index: 50;
+      }
+
+      .action-btn {
+        padding: 0.65rem 1.4rem;
+        border-radius: 9px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .btn-print {
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        color: #ffffff;
+        box-shadow: 0 4px 18px rgba(37, 99, 235, 0.45);
+      }
+      .btn-print:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(37, 99, 235, 0.6);
+      }
+      .btn-back {
+        background: rgba(255, 255, 255, 0.08);
+        color: #e2e8f0;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .btn-back:hover {
+        background: rgba(255, 255, 255, 0.15);
+        color: #ffffff;
+      }
+
+      /* ==================================================== */
+      /* MASTER EXECUTIVE CERTIFICATE CANVAS (A4 Landscape)   */
+      /* ==================================================== */
+      .certificate-wrapper {
+        position: relative;
+        padding: 8px;
+        border-radius: 6px;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0%, rgba(203, 213, 225, 0.5) 50%, rgba(255, 255, 255, 0.15) 100%);
+        box-shadow: 0 35px 100px -15px rgba(0, 0, 0, 0.75), 0 0 50px rgba(59, 130, 246, 0.15);
+      }
+
+      .certificate-sheet {
+        position: relative;
+        width: 1040px;
+        height: 720px;
+        background: #ffffff;
+        border-radius: 4px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 38px 65px 32px 65px;
+        box-shadow: inset 0 0 80px rgba(241, 245, 249, 0.65);
+      }
+
+      /* Premium Double Luxury Guilloche Inner Border */
+      .cert-border-outer {
+        position: absolute;
+        inset: 16px;
+        border: 2px solid #cbd5e1;
+        pointer-events: none;
+        z-index: 3;
+      }
+      .cert-border-inner {
+        position: absolute;
+        inset: 22px;
+        border: 1px solid #e2e8f0;
+        pointer-events: none;
+        z-index: 3;
+      }
+      /* Corner luxury accents */
+      .corner-ornament {
+        position: absolute;
+        width: 24px;
+        height: 24px;
+        pointer-events: none;
+        z-index: 4;
+      }
+      .corner-tl { top: 20px; left: 20px; border-top: 3px solid #1e3a8a; border-left: 3px solid #1e3a8a; }
+      .corner-tr { top: 20px; right: 20px; border-top: 3px solid #1e3a8a; border-right: 3px solid #1e3a8a; }
+      .corner-bl { bottom: 20px; left: 20px; border-bottom: 3px solid #1e3a8a; border-left: 3px solid #1e3a8a; }
+      .corner-br { bottom: 20px; right: 20px; border-bottom: 3px solid #1e3a8a; border-right: 3px solid #1e3a8a; }
+
+      /* Watermark Brand Seal in background */
+      .cert-watermark {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 380px;
+        height: 380px;
+        opacity: 0.032;
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      /* Geometric Modern Architectural Vectors */
+      .vector-top-left {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 280px;
+        height: 210px;
+        pointer-events: none;
+        z-index: 1;
+        opacity: 0.95;
+      }
+      .vector-bottom-right {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 310px;
+        height: 230px;
+        pointer-events: none;
+        z-index: 1;
+        opacity: 0.95;
+      }
+
+      /* Main Content Container */
+      .cert-content-layer {
+        position: relative;
+        z-index: 5;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        text-align: center;
+      }
+
+      /* ==================================================== */
+      /* HEADER: BRANDING & VERIFICATION BADGES               */
+      /* ==================================================== */
+      .cert-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 4px;
+        position: relative;
+      }
+
+      /* Integrated Clean Brand Logo (Left Corner) */
+      .brand-corner-badge {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-align: left;
+        background: rgba(255, 255, 255, 0.92);
+        padding: 6px 14px 6px 6px;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, 0.06);
+      }
+      .brand-icon-box {
+        width: 42px;
+        height: 42px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #4338ca 0%, #2563eb 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        font-size: 19px;
+        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+      }
+      .brand-text-block {
+        display: flex;
+        flex-direction: column;
+      }
+      .brand-title {
+        font-family: "Inter", sans-serif;
+        font-size: 15px;
+        font-weight: 800;
+        color: #0f172a;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+      }
+      .brand-subtitle {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 8.5px;
+        font-weight: 600;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+      }
+
+      /* Right Corner Metadata Badges */
+      .header-meta-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .pill-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 12px;
+        border-radius: 7px;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+      }
+      .pill-id {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        color: #475569;
+      }
+      .pill-id strong {
+        font-family: "Space Grotesk", monospace;
+        color: #1e3a8a;
+        font-size: 11.5px;
+        letter-spacing: 0.5px;
+      }
+      .pill-grade {
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #047857;
+      }
+
+      /* ==================================================== */
+      /* CERTIFICATE TITLE SECTION                            */
+      /* ==================================================== */
+      .title-container {
+        margin-top: 6px;
+        position: relative;
+      }
+      .main-title {
+        font-family: "Cinzel", Georgia, serif;
+        font-size: 42px;
+        font-weight: 800;
+        letter-spacing: 14px;
+        color: #0f172a;
+        text-transform: uppercase;
+        line-height: 1;
+        margin-bottom: 5px;
+        padding-left: 14px;
+      }
+      .sub-title-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+      }
+      .title-divider {
+        height: 1.5px;
+        width: 80px;
+        background: linear-gradient(90deg, transparent, #3b82f6, transparent);
+      }
+      .sub-title {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 6.5px;
+        color: #475569;
+        text-transform: uppercase;
+      }
+
+      /* ==================================================== */
+      /* RECIPIENT & COURSE SECTION                           */
+      /* ==================================================== */
+      .recipient-section {
+        margin: 6px 0;
+      }
+      .awarded-to-label {
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 3.5px;
+        color: #64748b;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+      .student-name-box {
+        position: relative;
+        display: inline-block;
+        padding: 0 20px;
+      }
+      .student-name-text {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: 44px;
+        font-weight: 800;
+        color: #091325;
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+        text-transform: capitalize;
+      }
+      .name-underline {
+        width: 160px;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #2563eb, transparent);
+        margin: 6px auto 0 auto;
+      }
+
+      .completion-label {
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 2.8px;
+        color: #64748b;
+        text-transform: uppercase;
+        margin-top: 14px;
+        margin-bottom: 8px;
+      }
+      .course-name-text {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: 27px;
+        font-weight: 700;
+        color: #1e3a8a;
+        line-height: 1.25;
+        max-width: 820px;
+        margin: 0 auto;
+      }
+
+      /* ==================================================== */
+      /* FOOTER: DATE | OFFICIAL SEAL & QR | SIGNATURE         */
+      /* ==================================================== */
+      .footer-signatures-grid {
+        display: grid;
+        grid-template-columns: 210px 1fr 210px;
+        align-items: flex-end;
+        gap: 2rem;
+        padding: 0 20px;
+        margin-top: 8px;
+      }
+
+      .sig-column {
+        text-align: center;
+      }
+      .sig-line {
+        height: 44px;
+        border-bottom: 1.5px solid #334155;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding-bottom: 4px;
+        margin-bottom: 6px;
+      }
+      .issue-date-text {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        color: #0f172a;
+        letter-spacing: 0.5px;
+      }
+      .signature-script {
+        font-family: "Great Vibes", cursive;
+        font-size: 38px;
+        color: #1e3a8a;
+        line-height: 1;
+        transform: rotate(-3deg);
+        user-select: none;
+      }
+      .sig-role-text {
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        color: #475569;
+        text-transform: uppercase;
+      }
+
+      /* Center Trust & Verification Badge */
+      .trust-verification-card {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        padding: 8px 14px;
+        border-radius: 10px;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+        text-align: left;
+      }
+      .qr-holder {
+        width: 50px;
+        height: 50px;
+        border-radius: 6px;
+        border: 1px solid #cbd5e1;
+        padding: 2px;
+        background: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .qr-holder img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .verification-text-meta h5 {
+        font-size: 10px;
+        font-weight: 800;
+        color: #0f172a;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-bottom: 2px;
+      }
+      .verification-text-meta h5 i {
+        color: #2563eb;
+      }
+      .verification-text-meta p {
+        font-size: 8.5px;
+        color: #64748b;
+        line-height: 1.35;
+        margin: 0;
+      }
+      .verification-text-meta strong {
+        font-family: "Space Grotesk", monospace;
+        color: #1e40af;
+        font-weight: 700;
+      }
+
+      /* Bottom Line Institutional Bar */
+      .cert-sub-footer {
+        margin-top: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 12px 0 12px;
+        border-top: 1px solid #f1f5f9;
+        font-size: 9px;
+        color: #94a3b8;
+        font-family: "Space Grotesk", monospace;
+        letter-spacing: 0.6px;
+      }
+      .platform-brand-tag {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-family: "Cinzel", serif;
+        font-size: 10px;
+        font-weight: 800;
+        color: #334155;
+        letter-spacing: 1.2px;
+      }
+      .platform-brand-tag i {
+        color: #2563eb;
+      }
+
+      /* Print Optimization */
+      @media print {
+        body {
+          background: none !important;
+          padding: 0 !important;
+        }
+        .action-toolbar {
+          display: none !important;
+        }
+        .certificate-wrapper {
+          padding: 0 !important;
+          background: none !important;
+          box-shadow: none !important;
+        }
+        .certificate-sheet {
+          box-shadow: none !important;
+          border: none !important;
+          width: 100% !important;
+          height: 100vh !important;
+          page-break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Top Floating Action Toolbar -->
+    <div class="action-toolbar">
+      <div style="display: flex; align-items: center; gap: 0.9rem">
+        <a href="{% url 'certificate_list' %}" class="action-btn btn-back">
+          <i class="fa-solid fa-arrow-left"></i>
+          Back to Certificates
+        </a>
+        <span style="color: rgba(255, 255, 255, 0.2)">|</span>
+        <span style="color: #94a3b8; font-size: 0.85rem">
+          Recipient:
+          <strong style="color: #ffffff; margin-left: 4px;">{{ cert.student.get_full_name|default:cert.student.email }}</strong>
+        </span>
+      </div>
+      <button onclick="window.print()" class="action-btn btn-print">
+        <i class="fa-solid fa-file-pdf"></i>
+        Download / Print Certificate
+      </button>
+    </div>
+
+    <!-- The Master Certificate Sheet Container -->
+    <div class="certificate-wrapper">
+      <div class="certificate-sheet">
+        <!-- Dual Luxury Inner Framing -->
+        <div class="cert-border-outer"></div>
+        <div class="cert-border-inner"></div>
+
+        <!-- Corner Luxury Accents -->
+        <div class="corner-ornament corner-tl"></div>
+        <div class="corner-ornament corner-tr"></div>
+        <div class="corner-ornament corner-bl"></div>
+        <div class="corner-ornament corner-br"></div>
+
+        <!-- Watermark Brand Crest -->
+        <svg class="cert-watermark" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="45" stroke="#1e3a8a" stroke-width="2" />
+          <circle cx="50" cy="50" r="38" stroke="#1e3a8a" stroke-width="0.8" stroke-dasharray="2 2" />
+          <polygon points="50,22 75,36 50,50 25,36" fill="#1e3a8a" />
+          <rect x="42" y="52" width="16" height="20" rx="3" fill="#1e3a8a" />
+        </svg>
+
+        <!-- Dynamic High-End Geometric Polygons (Balanced) -->
+        <svg
+          class="vector-top-left"
+          viewBox="0 0 280 210"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <polygon points="0,0 280,0 0,190" fill="#0f2b5c" opacity="0.9" />
+          <polygon points="0,0 210,0 0,150" fill="#1d4ed8" opacity="0.8" />
+          <polygon points="0,0 140,0 0,100" fill="#2563eb" opacity="0.85" />
+          <polygon points="0,0 80,0 0,55" fill="#60a5fa" opacity="0.75" />
+          <polygon points="70,0 240,0 0,170" fill="#1e40af" opacity="0.4" />
+        </svg>
+
+        <svg
+          class="vector-bottom-right"
+          viewBox="0 0 310 230"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <polygon points="310,230 0,230 310,0" fill="#0f2b5c" opacity="0.9" />
+          <polygon points="310,230 70,230 310,50" fill="#1d4ed8" opacity="0.8" />
+          <polygon points="310,230 150,230 310,120" fill="#2563eb" opacity="0.85" />
+          <polygon points="310,230 220,230 310,180" fill="#60a5fa" opacity="0.75" />
+          <polygon points="310,230 35,230 260,25" fill="#1e40af" opacity="0.4" />
+        </svg>
+
+        <!-- Certificate Content Core -->
+        <div class="cert-content-layer">
+          
+          <!-- Top Header Bar: Clean Integrated Logo + Secure Meta -->
+          <div class="cert-header">
+            <!-- Left Corner Clean Company Logo -->
+            <div class="brand-corner-badge">
+              <div class="brand-icon-box">
+                <i class="fa-solid fa-graduation-cap"></i>
+              </div>
+              <div class="brand-text-block">
+                <span class="brand-title">NextGen LMS</span>
+                <span class="brand-subtitle">Verified Education</span>
+              </div>
+            </div>
+
+            <!-- Right Corner Metadata Pills -->
+            <div class="header-meta-group">
+              <div class="pill-badge pill-id">
+                <i class="fa-solid fa-fingerprint" style="color: #64748b;"></i>
+                ID: <strong>{{ cert.certificate_id }}</strong>
+              </div>
+              <div class="pill-badge pill-grade">
+                <i class="fa-solid fa-circle-check"></i>
+                Grade: <strong>{{ cert.grade }} ({{ cert.score_percentage }}%)</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Main Certificate Title -->
+          <div class="title-container">
+            <h1 class="main-title">CERTIFICATE</h1>
+            <div class="sub-title-wrapper">
+              <span class="title-divider"></span>
+              <span class="sub-title">OF COMPLETION</span>
+              <span class="title-divider"></span>
+            </div>
+          </div>
+
+          <!-- Recipient Section -->
+          <div class="recipient-section">
+            <div class="awarded-to-label">THIS CERTIFICATE HAS BEEN AWARDED TO</div>
+            <div class="student-name-box">
+              <div class="student-name-text">
+                {{ cert.student.get_full_name|default:cert.student.email }}
+              </div>
+              <div class="name-underline"></div>
+            </div>
+
+            <div class="completion-label">FOR SUCCESSFUL COMPLETION OF THE COURSE</div>
+            <div class="course-name-text">
+              {{ cert.course.course_title }}
+            </div>
+          </div>
+
+          <!-- Footer Credentials: Date | QR Code Verification | Signature -->
+          <div>
+            <div class="footer-signatures-grid">
+              <!-- Left: Issue Date -->
+              <div class="sig-column">
+                <div class="sig-line">
+                  <span class="issue-date-text">{{ cert.issue_date|date:"Y-m-d" }}</span>
+                </div>
+                <div class="sig-role-text">AWARDED ON</div>
+              </div>
+
+              <!-- Center: Trust & QR Code Verification Card -->
+              <div class="trust-verification-card">
+                <div class="qr-holder">
+                  <img
+                    src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=https://nextgenlms.com/verify/{{ cert.certificate_id }}"
+                    alt="QR Verification"
+                  />
+                </div>
+                <div class="verification-text-meta">
+                  <h5>
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Verified Credential
+                  </h5>
+                  <p>
+                    Scan to verify authenticity on NextGen registry.
+                    <br />
+                    Record: <strong>{{ cert.certificate_id }}</strong>
+                  </p>
+                </div>
+              </div>
+
+              <!-- Right: Instructor Signature -->
+              <div class="sig-column">
+                <div class="sig-line">
+                  <span class="signature-script">
+                    {% if cert.instructor %}
+                      {{ cert.instructor.first_name }} {{ cert.instructor.last_name }}
+                    {% else %}
+                      Khilesh Sahu
+                    {% endif %}
+                  </span>
+                </div>
+                <div class="sig-role-text">INSTRUCTOR</div>
+              </div>
+            </div>
+
+            <!-- Bottom Sub Footer -->
+            <div class="cert-sub-footer">
+              <div class="platform-brand-tag">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span>NEXTGEN GLOBAL LEARNING PLATFORM</span>
+              </div>
+              <div>
+                SECURE TAMPER-PROOF DOCUMENT • RECOGNIZED CREDENTIAL
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
