@@ -43,6 +43,9 @@ INSTALLED_APPS = [
     'website',
     'accounts',
     'courses',
+    'rest_framework',
+    'drf_spectacular',
+    'automation',
 ]
 
 MIDDLEWARE = [
