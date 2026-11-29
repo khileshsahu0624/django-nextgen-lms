@@ -1,0 +1,91 @@
+{% extends 'admin/layout/base.html' %}
+{% block title %}Automation & Billing | NextGen LMS{% endblock %}
+
+{% block content %}
+<div style="padding: 1.5rem;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Automation &amp; Billing</h2>
+      <p style="margin: 0.25rem 0 0; color: var(--admin-text-light); font-size: 0.9rem;">
+        Enrollments, Payment Gateway, Automated Invoicing &amp; Multi-Channel Reminders (WhatsApp / SMS / SMTP)
+      </p>
+    </div>
+    <a href="/api/docs/" target="_blank" style="padding: 0.5rem 1rem; border-radius: 8px; background: #2563eb; color: #fff; text-decoration: none; font-weight: 600; font-size: 0.85rem;">
+      <i class="fa-solid fa-code"></i> Open Swagger API Docs
+    </a>
+  </div>
+
+  <!-- Summary Cards -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.25rem;">
+      <div style="font-size: 0.8rem; color: var(--admin-text-light); text-transform: uppercase;">Enrollments</div>
+      <div style="font-size: 1.75rem; font-weight: 700; margin-top: 0.25rem;">{{ total_enrollments }}</div>
+    </div>
+    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.25rem;">
+      <div style="font-size: 0.8rem; color: var(--admin-text-light); text-transform: uppercase;">Paid Transactions</div>
+      <div style="font-size: 1.75rem; font-weight: 700; margin-top: 0.25rem;">{{ total_paid }}</div>
+    </div>
+    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.25rem;">
+      <div style="font-size: 0.8rem; color: var(--admin-text-light); text-transform: uppercase;">Invoices Generated</div>
+      <div style="font-size: 1.75rem; font-weight: 700; margin-top: 0.25rem;">{{ total_invoices }}</div>
+    </div>
+    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.25rem;">
+      <div style="font-size: 0.8rem; color: var(--admin-text-light); text-transform: uppercase;">Pending Reminders</div>
+      <div style="font-size: 1.75rem; font-weight: 700; margin-top: 0.25rem;">{{ pending_reminders }}</div>
+    </div>
+  </div>
+
+  <!-- Recent Reminders & Notification Logs -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1.25rem;">
+    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.25rem;">
+      <h3 style="margin: 0 0 1rem; font-size: 1.05rem;">Scheduled Reminders</h3>
+      <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+        <thead>
+          <tr style="text-align: left; border-bottom: 1px solid var(--admin-border);">
+            <th style="padding: 0.5rem 0;">Student</th>
+            <th>Type</th>
+            <th>Channel</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in reminders %}
+          <tr style="border-bottom: 1px solid var(--admin-border);">
+            <td style="padding: 0.5rem 0;">{{ r.student }}</td>
+            <td>{{ r.reminder_type }}</td>
+            <td>{{ r.channel }}</td>
+            <td>{% if r.is_sent %}Sent{% else %}Pending{% endif %}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" style="padding: 0.75rem 0; color: var(--admin-text-light);">No reminders scheduled yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.25rem;">
+      <h3 style="margin: 0 0 1rem; font-size: 1.05rem;">Recent Notification Logs</h3>
+      <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+        <thead>
+          <tr style="text-align: left; border-bottom: 1px solid var(--admin-border);">
+            <th style="padding: 0.5rem 0;">Recipient</th>
+            <th>Channel</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+          <tr style="border-bottom: 1px solid var(--admin-border);">
+            <td style="padding: 0.5rem 0;">{{ log.recipient }}</td>
+            <td>{{ log.channel }}</td>
+            <td>{{ log.status }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3" style="padding: 0.75rem 0; color: var(--admin-text-light);">No notifications dispatched yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

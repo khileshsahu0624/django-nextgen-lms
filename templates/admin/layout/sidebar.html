@@ -135,6 +135,21 @@
             </li>
             {% endfor %}
         {% endfor %}
+        <div class="menu-title">Automation &amp; APIs</div>
+        <li>
+            <a href="{% url 'automation_dashboard' %}"
+               class="{% if request.resolver_match.url_name == 'automation_dashboard' %}active{% endif %}"
+               title="Automation &amp; Billing">
+                <i class="fa-solid fa-bolt"></i>
+                <span class="menu-text">Automation &amp; Billing</span>
+            </a>
+        </li>
+        <li>
+            <a href="/api/docs/" target="_blank" title="API Docs (Swagger)">
+                <i class="fa-solid fa-code"></i>
+                <span class="menu-text">API Docs (Swagger)</span>
+            </a>
+        </li>
     </ul>
 
     <!-- Quick Footer Action in Sidebar -->
