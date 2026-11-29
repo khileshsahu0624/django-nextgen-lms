@@ -117,6 +117,33 @@
 
     <!-- Navigation Menu Items -->
     <ul class="sidebar-menu">
+        {% if request.user.is_authenticated and request.user.role and request.user.role.name|lower == 'student' %}
+            <div class="menu-title">LEARNING</div>
+            <li><a href="{% url 'student_dashboard' %}" class="{% if request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}"><i class="fa-solid fa-gauge"></i><span class="menu-text">Dashboard</span></a></li>
+            <li><a href="{% url 'landing_page' %}"><i class="fa-solid fa-compass"></i><span class="menu-text">Explore Courses</span></a></li>
+            <li><a href="{% url 'student_dashboard' %}#my-learning"><i class="fa-solid fa-book-open"></i><span class="menu-text">My Learning</span></a></li>
+            <li><a href="{% url 'student_dashboard' %}#continue-learning"><i class="fa-solid fa-play-circle"></i><span class="menu-text">Continue Learning</span></a></li>
+
+            <div class="menu-title">ASSESSMENTS</div>
+            <li><a href="{% url 'student_dashboard' %}#assignments"><i class="fa-solid fa-file-lines"></i><span class="menu-text">My Assignments</span></a></li>
+            <li><a href="{% url 'student_dashboard' %}#quizzes"><i class="fa-solid fa-clipboard-check"></i><span class="menu-text">Quizzes &amp; Exams</span></a></li>
+            <li><a href="{% url 'student_dashboard' %}#progress"><i class="fa-solid fa-chart-line"></i><span class="menu-text">My Progress</span></a></li>
+
+            <div class="menu-title">SCHEDULE</div>
+            <li><a href="{% url 'student_dashboard' %}#live-classes"><i class="fa-solid fa-video"></i><span class="menu-text">Live Classes</span></a></li>
+            <li><a href="{% url 'student_dashboard' %}#schedule"><i class="fa-solid fa-calendar-days"></i><span class="menu-text">My Schedule</span></a></li>
+
+            <div class="menu-title">MY ACCOUNT</div>
+            <li><a href="{% url 'student_dashboard' %}#certificates"><i class="fa-solid fa-award"></i><span class="menu-text">Certificates &amp; Badges</span></a></li>
+            <li><a href="{% url 'student_dashboard' %}#wishlist"><i class="fa-solid fa-heart"></i><span class="menu-text">My Wishlist</span></a></li>
+            <li><a href="{% url 'automation_dashboard' %}" class="{% if request.resolver_match.url_name == 'automation_dashboard' %}active{% endif %}"><i class="fa-solid fa-receipt"></i><span class="menu-text">Purchase History</span></a></li>
+            <li><a href="{% url 'student_dashboard' %}#discussions"><i class="fa-solid fa-comments"></i><span class="menu-text">Discussions &amp; Q&amp;A</span></a></li>
+
+            <div class="menu-title">SUPPORT &amp; SETTINGS</div>
+            <li><a href="{% url 'automation_dashboard' %}"><i class="fa-solid fa-bell"></i><span class="menu-text">Notifications</span></a></li>
+            <li><a href="{% url 'student_dashboard' %}#support"><i class="fa-solid fa-headset"></i><span class="menu-text">Help &amp; Support</span></a></li>
+            <li><a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}"><i class="fa-solid fa-user-gear"></i><span class="menu-text">My Profile</span></a></li>
+        {% else %}
         {% for category in sidebar_categories %}
             <div class="menu-title">{{ category.name }}</div>
             {% for module in category.permitted_modules|default:category.modules.all %}
@@ -150,6 +177,7 @@
                 <span class="menu-text">API Docs (Swagger)</span>
             </a>
         </li>
+        {% endif %}
     </ul>
 
     <!-- Quick Footer Action in Sidebar -->
