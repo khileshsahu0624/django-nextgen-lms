@@ -55,18 +55,70 @@ def dashboard_view(request):
 
 @login_required(login_url='/')
 @role_required(['admin', 'superadmin', 'manager', 'head'])
+@login_required(login_url='/')
+@role_required(['admin'])
 def admin_dashboard(request):
-    return render(request, 'admin/dashboards/admin_dashboard.html')
+    from django.db.models import Sum
+    from accounts.models import CustomUser
+    from courses.models import Course
+    from automation.models import Enrollment, PaymentTransaction, ReminderSchedule
+
+    total_revenue = (
+        PaymentTransaction.objects.filter(status=PaymentTransaction.STATUS_PAID)
+        .aggregate(total=Sum('amount'))['total']
+        or 0
+    )
+    return render(request, 'admin/dashboards/admin_dashboard.html', {
+        'total_students': CustomUser.objects.filter(role__name__iexact='student').count(),
+        'total_instructors': CustomUser.objects.filter(role__name__iexact='instructor').count(),
+        'total_courses': Course.objects.count(),
+        'active_courses': Course.objects.filter(is_active=True).count(),
+        'total_enrollments': Enrollment.objects.count(),
+        'total_revenue': total_revenue,
+        'pending_reminders': ReminderSchedule.objects.filter(is_sent=False).count(),
+        'recent_enrollments': Enrollment.objects.select_related('student', 'course')[:8],
+    })
 
 @login_required(login_url='/')
 @role_required(['instructor', 'teacher'])
 def instructor_dashboard(request):
-    return render(request, 'admin/dashboards/instructor_dashboard.html')
+    from django.db.models import Sum
+    from courses.models import Course
+    from automation.models import Enrollment, PaymentTransaction
+
+    my_courses = Course.objects.filter(course_instructor=request.user)
+    my_enrollments = Enrollment.objects.select_related('student', 'course').filter(course__course_instructor=request.user)
+    my_revenue = (
+        PaymentTransaction.objects.filter(
+            enrollment__course__course_instructor=request.user,
+            status=PaymentTransaction.STATUS_PAID,
+        ).aggregate(total=Sum('amount'))['total']
+        or 0
+    )
+    return render(request, 'admin/dashboards/instructor_dashboard.html', {
+        'courses': my_courses[:10],
+        'total_courses': my_courses.count(),
+        'active_courses': my_courses.filter(is_active=True).count(),
+        'total_students': my_enrollments.count(),
+        'total_revenue': my_revenue,
+        'recent_enrollments': my_enrollments[:10],
+    })
 
 @login_required(login_url='/')
 @role_required(['student'])
 def student_dashboard(request):
-    return render(request, 'admin/dashboards/student_dashboard.html')
+    from automation.models import Enrollment, PaymentTransaction, ReminderSchedule
+
+    my_enrollments = Enrollment.objects.select_related('course').filter(student=request.user)
+    my_payments = PaymentTransaction.objects.select_related('enrollment__course', 'invoice').filter(enrollment__student=request.user)
+    my_reminders = ReminderSchedule.objects.select_related('course').filter(student=request.user)
+    return render(request, 'admin/dashboards/student_dashboard.html', {
+        'enrollments': my_enrollments,
+        'total_enrolled': my_enrollments.count(),
+        'completed_courses': my_enrollments.filter(status=Enrollment.STATUS_COMPLETED).count(),
+        'payments': my_payments[:10],
+        'reminders': my_reminders[:10],
+    })
 
 @login_required(login_url='/')
 def profile_view(request):

@@ -1,168 +1,175 @@
 {% extends 'admin/layout/base.html' %}
-{% block title %}Student Dashboard | Production LMS{% endblock %}
+{% block title %}Student Dashboard | NextGen LMS{% endblock %}
 
 {% block extra_css %}
 <style>
-    .stat-card {
-        background: var(--admin-surface);
-        border-radius: 1rem;
-        padding: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-        border: 1px solid var(--admin-border);
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .stat-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-    }
-    .stat-info h3 {
-        font-size: 11px;
-        color: var(--admin-text-light);
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        margin-bottom: 0.5rem;
-    }
-    .stat-info h2 {
-        font-size: 12px;
-        font-weight: 700;
-        color: var(--admin-text-main);
-    }
-    .stat-icon {
-        width: 55px;
-        height: 55px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 12px;
-    }
-    .icon-blue { background: #e0e7ff; color: #4f46e5; }
-    .icon-green { background: #dcfce7; color: #16a34a; }
-    .icon-purple { background: #f3e8ff; color: #9333ea; }
-    .icon-orange { background: #ffedd5; color: #ea580c; }
-    .dashboard-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        gap: 12px;
-        margin-bottom: 2rem;
-    }
-
-    .course-card {
-        border: 1px solid var(--admin-border);
-        border-radius: 11px;
-        overflow: hidden;
-        transition: all 0.2s;
-    }
-    .course-card:hover {
-        box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
-    }
-    .course-thumb {
-        height: 140px;
-        background: #e2e8f0;
-        background-size: cover;
-        background-position: center;
-    }
-    .course-body {
-        padding: 12px;
-    }
-    .progress-bar-bg {
-        height: 6px;
-        background: #e2e8f0;
-        border-radius: 3px;
-        margin-top: 1rem;
-        overflow: hidden;
-    }
-    .progress-bar-fill {
-        height: 100%;
-        background: var(--admin-primary);
-        border-radius: 3px;
-    }
+  .stu-main-grid { display: grid; grid-template-columns: 2.1fr 1fr; gap: 1.25rem; }
+  @media (max-width: 1024px) { .stu-main-grid { grid-template-columns: 1fr; } }
+  .stu-top-charts { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
+  @media (max-width: 768px) { .stu-top-charts { grid-template-columns: 1fr; } }
+  .lumi-card { background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 14px; padding: 1.25rem; }
+  .course-cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+  .quick-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-top: 1.25rem; }
 </style>
 {% endblock %}
 
 {% block content %}
-<div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center;">
+<div style="padding: 1.5rem;">
+  <!-- Top Bar -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
     <div>
-        <h1 style="font-size: 12px; font-weight: 700; color: var(--admin-text-main)">My Learning Dashboard</h1>
-        <p style="color: var(--admin-text-light); font-size: 11px">Welcome back, {{ request.user.first_name }}! Ready to learn?</p>
+      <h2 style="margin: 0; font-size: 1.45rem; font-weight: 700;">Good Day, {{ request.user.get_full_name|default:request.user.email }} 👋</h2>
+      <p style="margin: 0.2rem 0 0; color: var(--admin-text-light); font-size: 0.88rem;">Let's continue your learning journey.</p>
     </div>
-    <a href="{% url 'landing_page' %}" style="background: white; border: 1px solid #e5e7eb; color: #374151; text-decoration: none; padding: 0.6rem 12px; border-radius: 0.5rem; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
-        <i class="fa-solid fa-compass"></i> Browse Courses
-    </a>
+    <div style="display: flex; gap: 0.65rem;">
+      <a href="{% url 'landing_page' %}" style="padding: 0.55rem 1.1rem; border-radius: 10px; background: #6366f1; color: #fff; text-decoration: none; font-weight: 600; font-size: 0.85rem;">
+        <i class="fa-solid fa-compass"></i> Explore Courses
+      </a>
+      <a href="{% url 'automation_dashboard' %}" style="padding: 0.55rem 1.1rem; border-radius: 10px; background: #0f172a; color: #fff; text-decoration: none; font-weight: 600; font-size: 0.85rem;">
+        <i class="fa-solid fa-receipt"></i> My Invoices
+      </a>
+    </div>
+  </div>
+
+  <div class="stu-main-grid">
+    <!-- Left Column -->
+    <div>
+      <div class="stu-top-charts">
+        <!-- Learning Activity -->
+        <div class="lumi-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+            <h3 style="margin: 0; font-size: 1rem;">Your Learning Activity</h3>
+            <span style="font-size: 0.75rem; color: var(--admin-text-light);">This Week</span>
+          </div>
+          <canvas id="studentActivityChart" height="145"></canvas>
+        </div>
+
+        <!-- Learning Progress -->
+        <div class="lumi-card">
+          <h3 style="margin: 0 0 0.75rem; font-size: 1rem;">Learning Progress</h3>
+          <div style="max-width: 150px; margin: 0 auto 0.75rem;">
+            <canvas id="studentProgressRing"></canvas>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.82rem; padding: 0.35rem 0; border-top: 1px solid var(--admin-border);">
+            <span>Completed</span><strong>{{ completed_courses }}</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.82rem; padding: 0.35rem 0; border-top: 1px solid var(--admin-border);">
+            <span>Enrolled</span><strong>{{ total_enrolled }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Continue Learning -->
+      <div class="lumi-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h3 style="margin: 0; font-size: 1.05rem;">Continue Learning</h3>
+          <a href="{% url 'landing_page' %}" style="font-size: 0.8rem; color: #6366f1; text-decoration: none; font-weight: 600;">Browse All &rarr;</a>
+        </div>
+        <div class="course-cards-grid">
+          {% for enr in enrollments %}
+          <div style="border: 1px solid var(--admin-border); border-radius: 12px; padding: 1rem; background: #f8fafc;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <span style="font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 99px; background: #e0e7ff; color: #4338ca;">{{ enr.status }}</span>
+              <span style="font-size: 0.78rem; font-weight: 700;">{{ enr.progress_percent }}%</span>
+            </div>
+            <div style="font-weight: 700; font-size: 0.95rem; margin-bottom: 0.65rem;">{{ enr.course }}</div>
+            <div style="height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden;">
+              <div style="width: {{ enr.progress_percent }}%; height: 100%; background: #6366f1;"></div>
+            </div>
+          </div>
+          {% empty %}
+          <p style="color: var(--admin-text-light); font-size: 0.85rem; margin: 0;">You are not enrolled in any courses yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="quick-stats-grid">
+        <div class="lumi-card">
+          <div style="font-size: 0.75rem; color: var(--admin-text-light);">Courses Enrolled</div>
+          <div style="font-size: 1.5rem; font-weight: 700; margin-top: 0.2rem;">{{ total_enrolled }}</div>
+        </div>
+        <div class="lumi-card">
+          <div style="font-size: 0.75rem; color: var(--admin-text-light);">Completed</div>
+          <div style="font-size: 1.5rem; font-weight: 700; margin-top: 0.2rem; color: #16a34a;">{{ completed_courses }}</div>
+        </div>
+        <div class="lumi-card">
+          <div style="font-size: 0.75rem; color: var(--admin-text-light);">Invoices</div>
+          <div style="font-size: 1.5rem; font-weight: 700; margin-top: 0.2rem;">{{ payments|length }}</div>
+        </div>
+        <div class="lumi-card">
+          <div style="font-size: 0.75rem; color: var(--admin-text-light);">Alerts</div>
+          <div style="font-size: 1.5rem; font-weight: 700; margin-top: 0.2rem;">{{ reminders|length }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+      <!-- Profile Card -->
+      <div class="lumi-card" style="text-align: center;">
+        <div style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.65rem;">
+          {{ request.user.email|slice:":1"|upper }}
+        </div>
+        <div style="font-weight: 700; font-size: 1rem;">{{ request.user.get_full_name|default:request.user.email }}</div>
+        <div style="font-size: 0.78rem; color: var(--admin-text-light); margin-top: 0.15rem;">Student Account</div>
+      </div>
+
+      <!-- Upcoming Alerts / Today's Plan -->
+      <div class="lumi-card">
+        <h3 style="margin: 0 0 0.85rem; font-size: 1rem;">Upcoming Alerts &amp; Plan</h3>
+        {% for r in reminders %}
+        <div style="padding: 0.55rem 0; border-bottom: 1px solid var(--admin-border); font-size: 0.82rem;">
+          <div style="font-weight: 600;">{{ r.subject }}</div>
+          <div style="color: var(--admin-text-light); font-size: 0.75rem;">{{ r.channel }} &bull; {{ r.scheduled_at|date:"d M, h:i A" }}</div>
+        </div>
+        {% empty %}
+        <p style="color: var(--admin-text-light); font-size: 0.82rem; margin: 0;">No upcoming alerts scheduled.</p>
+        {% endfor %}
+      </div>
+
+      <!-- Recent Invoices -->
+      <div class="lumi-card">
+        <h3 style="margin: 0 0 0.85rem; font-size: 1rem;">Recent Invoices</h3>
+        {% for p in payments %}
+        <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--admin-border); font-size: 0.82rem;">
+          <span>{{ p.enrollment.course }}</span>
+          <strong>&#8377;{{ p.amount }}</strong>
+        </div>
+        {% empty %}
+        <p style="color: var(--admin-text-light); font-size: 0.82rem; margin: 0;">No invoices yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
 </div>
 
-<div class="dashboard-grid">
-    <div class="stat-card">
-        <div class="stat-info">
-            <h3>Enrolled Courses</h3>
-            <h2>4</h2>
-        </div>
-        <div class="stat-icon icon-blue"><i class="fa-solid fa-book"></i></div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-info">
-            <h3>Completed</h3>
-            <h2>2</h2>
-        </div>
-        <div class="stat-icon icon-green"><i class="fa-solid fa-check-circle"></i></div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-info">
-            <h3>Certificates</h3>
-            <h2>2</h2>
-        </div>
-        <div class="stat-icon icon-orange"><i class="fa-solid fa-certificate"></i></div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-info">
-            <h3>Watch Time</h3>
-            <h2>45h</h2>
-        </div>
-        <div class="stat-icon icon-purple"><i class="fa-solid fa-clock"></i></div>
-    </div>
-</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  new Chart(document.getElementById('studentActivityChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      datasets: [{
+        label: 'Activity',
+        data: [1, 2, 1.5, 3, 2, 1, {{ total_enrolled|default:0 }}],
+        backgroundColor: '#6366f1',
+        borderRadius: 6
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+  });
 
-<h3 style="font-size: 12px; font-weight: 700; margin-bottom: 12px;">Continue Learning</h3>
-<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px;">
-    <!-- Dummy Enrolled Course 1 -->
-    <div class="course-card">
-        <div class="course-thumb" style="background-image: url('https://images.unsplash.com/photo-1517694712202-14dd9538aa97?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80')"></div>
-        <div class="course-body">
-            <h4 style="margin: 0 0 0.5rem 0; font-size: 12px; color: #0f172a;">Full Stack Web Masterclass</h4>
-            <div style="font-size: 11px; color: #64748b;">Instructor: Priya Singh</div>
-            <div style="margin-top: 1rem; display: flex; justify-content: space-between; font-size: 11px; font-weight: 600;">
-                <span style="color: var(--admin-primary);">65% Completed</span>
-                <span style="color: #64748b;">12/40 Lessons</span>
-            </div>
-            <div class="progress-bar-bg">
-                <div class="progress-bar-fill" style="width: 65%;"></div>
-            </div>
-            <button style="width: 100%; margin-top: 12px; padding: 0.6rem; background: var(--admin-primary); color: white; border: none; border-radius: 0.5rem; font-weight: 600; cursor: pointer;">
-                Resume Course
-            </button>
-        </div>
-    </div>
-
-    <!-- Dummy Enrolled Course 2 -->
-    <div class="course-card">
-        <div class="course-thumb" style="background-image: url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80')"></div>
-        <div class="course-body">
-            <h4 style="margin: 0 0 0.5rem 0; font-size: 12px; color: #0f172a;">Data Science for Beginners</h4>
-            <div style="font-size: 11px; color: #64748b;">Instructor: Vikram Tech</div>
-            <div style="margin-top: 1rem; display: flex; justify-content: space-between; font-size: 11px; font-weight: 600;">
-                <span style="color: var(--admin-primary);">15% Completed</span>
-                <span style="color: #64748b;">3/20 Lessons</span>
-            </div>
-            <div class="progress-bar-bg">
-                <div class="progress-bar-fill" style="width: 15%;"></div>
-            </div>
-            <button style="width: 100%; margin-top: 12px; padding: 0.6rem; background: white; color: var(--admin-primary); border: 1px solid var(--admin-primary); border-radius: 0.5rem; font-weight: 600; cursor: pointer;">
-                Resume Course
-            </button>
-        </div>
-    </div>
-</div>
+  new Chart(document.getElementById('studentProgressRing'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Completed', 'Remaining'],
+      datasets: [{
+        data: [{{ completed_courses|default:0 }}, {{ total_enrolled|default:1 }}],
+        backgroundColor: ['#6366f1', '#e2e8f0']
+      }]
+    },
+    options: { responsive: true, cutout: '72%', plugins: { legend: { display: false } } }
+  });
+</script>
 {% endblock %}

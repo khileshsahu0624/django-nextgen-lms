@@ -81,6 +81,7 @@ class Course(models.Model):
     # Status & Visibility
     course_visibility = models.CharField(max_length=50, choices=VISIBILITY_CHOICES, default='public', null=True, blank=True)
     course_status = models.CharField(max_length=50, choices=STATUS_CHOICES, default='draft', null=True, blank=True)
+    is_active = models.BooleanField(default=True, help_text="Enable or disable course availability")
     
     # Timings
     course_enrollment_start_date = models.DateTimeField(null=True, blank=True, validators=[validate_course_dates])
@@ -96,7 +97,9 @@ class Course(models.Model):
     course_meta_title = models.CharField(max_length=255, null=True, blank=True)
     course_meta_description = models.TextField(null=True, blank=True)
     
-    # Timestamps
+    # Audit & Timestamps
+    created_by = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_courses')
+    updated_by = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, null=True, blank=True, related_name='updated_courses')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     deleted_at = models.DateTimeField(null=True, blank=True)

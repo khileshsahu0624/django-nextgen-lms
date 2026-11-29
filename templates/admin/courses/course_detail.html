@@ -1,0 +1,84 @@
+{% extends 'admin/layout/base.html' %}
+{% block title %}{{ course.course_title }} | Course Details{% endblock %}
+
+{% block content %}
+<div style="padding: 1.5rem;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">{{ course.course_title }}</h2>
+      <p style="margin: 0.25rem 0 0; color: var(--admin-text-light); font-size: 0.9rem;">
+        Code: {{ course.course_code|default:"N/A" }} | Category: {{ course.course_category|default:"Uncategorized" }} | Status: {{ course.course_status|title }}
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.75rem;">
+      <a href="{% url 'toggle_course_active' course.pk %}"
+         style="padding: 0.5rem 1rem; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.85rem; color: #fff; background: {% if course.is_active %}#dc2626{% else %}#16a34a{% endif %};">
+        {% if course.is_active %}Disable Course{% else %}Enable Course{% endif %}
+      </a>
+      <a href="{% url 'course_update' course.pk %}"
+         style="padding: 0.5rem 1rem; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.85rem; background: #2563eb; color: #fff;">
+        Edit Course
+      </a>
+      <a href="{% url 'course_list' %}"
+         style="padding: 0.5rem 1rem; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.85rem; background: #e2e8f0; color: #1e293b;">
+        Back
+      </a>
+    </div>
+  </div>
+
+  <!-- Audit & Tracking Cards -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.15rem;">
+      <div style="font-size: 0.75rem; color: var(--admin-text-light); text-transform: uppercase;">Availability</div>
+      <div style="font-size: 1.25rem; font-weight: 700; margin-top: 0.25rem; color: {% if course.is_active %}#16a34a{% else %}#dc2626{% endif %};">
+        {% if course.is_active %}Enabled (Active){% else %}Disabled{% endif %}
+      </div>
+    </div>
+    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.15rem;">
+      <div style="font-size: 0.75rem; color: var(--admin-text-light); text-transform: uppercase;">Created By &amp; Date</div>
+      <div style="font-size: 0.95rem; font-weight: 600; margin-top: 0.25rem;">{{ course.created_by|default:"System" }}</div>
+      <div style="font-size: 0.8rem; color: var(--admin-text-light);">{{ course.created_at|date:"d M Y, h:i A" }}</div>
+    </div>
+    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.15rem;">
+      <div style="font-size: 0.75rem; color: var(--admin-text-light); text-transform: uppercase;">Last Updated By</div>
+      <div style="font-size: 0.95rem; font-weight: 600; margin-top: 0.25rem;">{{ course.updated_by|default:"System" }}</div>
+      <div style="font-size: 0.8rem; color: var(--admin-text-light);">{{ course.updated_at|date:"d M Y, h:i A" }}</div>
+    </div>
+    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.15rem;">
+      <div style="font-size: 0.75rem; color: var(--admin-text-light); text-transform: uppercase;">Enrolled Students / Lessons</div>
+      <div style="font-size: 1.25rem; font-weight: 700; margin-top: 0.25rem;">{{ enrollments.count }} Students &bull; {{ total_lessons }} Lessons</div>
+    </div>
+  </div>
+
+  <!-- Assigned / Enrolled Students Table -->
+  <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.25rem;">
+    <h3 style="margin: 0 0 1rem; font-size: 1.05rem;">Assigned &amp; Enrolled Students</h3>
+    <table style="width: 100%; border-collapse: collapse; font-size: 0.875rem;">
+      <thead>
+        <tr style="text-align: left; border-bottom: 1px solid var(--admin-border);">
+          <th style="padding: 0.6rem 0;">Student</th>
+          <th>Email</th>
+          <th>Status</th>
+          <th>Progress</th>
+          <th>Enrolled At</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for enr in enrollments %}
+        <tr style="border-bottom: 1px solid var(--admin-border);">
+          <td style="padding: 0.6rem 0; font-weight: 600;">{{ enr.student }}</td>
+          <td>{{ enr.student.email|default:"-" }}</td>
+          <td>{{ enr.status }}</td>
+          <td>{{ enr.progress_percent }}%</td>
+          <td>{{ enr.enrolled_at|date:"d M Y" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" style="padding: 0.9rem 0; color: var(--admin-text-light);">No students enrolled in this course yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

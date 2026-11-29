@@ -3,40 +3,108 @@
 
 {% block content %}
 <div style="padding: 1.5rem;">
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
     <div>
       <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Automation &amp; Billing</h2>
       <p style="margin: 0.25rem 0 0; color: var(--admin-text-light); font-size: 0.9rem;">
-        Enrollments, Payment Gateway, Automated Invoicing &amp; Multi-Channel Reminders (WhatsApp / SMS / SMTP)
+        Production overview: Enrollments, Revenue, Razorpay Invoices, &amp; Multi-Channel Alerts (WhatsApp / SMS / SMTP)
       </p>
     </div>
-    <a href="/api/docs/" target="_blank" style="padding: 0.5rem 1rem; border-radius: 8px; background: #2563eb; color: #fff; text-decoration: none; font-weight: 600; font-size: 0.85rem;">
-      <i class="fa-solid fa-code"></i> Open Swagger API Docs
-    </a>
+    <div style="display: flex; gap: 0.75rem; align-items: center;">
+      <form method="post" style="margin: 0;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="trigger_due_reminders">
+        <button type="submit" style="padding: 0.5rem 1rem; border-radius: 8px; border: none; background: #16a34a; color: #fff; font-weight: 600; font-size: 0.85rem; cursor: pointer;">
+          <i class="fa-solid fa-paper-plane"></i> Dispatch Due Reminders
+        </button>
+      </form>
+      <a href="/api/docs/" target="_blank" style="padding: 0.5rem 1rem; border-radius: 8px; background: #2563eb; color: #fff; text-decoration: none; font-weight: 600; font-size: 0.85rem;">
+        <i class="fa-solid fa-code"></i> Swagger API Docs
+      </a>
+    </div>
   </div>
 
   <!-- Summary Cards -->
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
-    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.25rem;">
-      <div style="font-size: 0.8rem; color: var(--admin-text-light); text-transform: uppercase;">Enrollments</div>
-      <div style="font-size: 1.75rem; font-weight: 700; margin-top: 0.25rem;">{{ total_enrollments }}</div>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.15rem;">
+      <div style="font-size: 0.75rem; color: var(--admin-text-light); text-transform: uppercase;">Active Courses</div>
+      <div style="font-size: 1.65rem; font-weight: 700; margin-top: 0.25rem;">{{ active_courses }}</div>
     </div>
-    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.25rem;">
-      <div style="font-size: 0.8rem; color: var(--admin-text-light); text-transform: uppercase;">Paid Transactions</div>
-      <div style="font-size: 1.75rem; font-weight: 700; margin-top: 0.25rem;">{{ total_paid }}</div>
+    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.15rem;">
+      <div style="font-size: 0.75rem; color: var(--admin-text-light); text-transform: uppercase;">Enrollments</div>
+      <div style="font-size: 1.65rem; font-weight: 700; margin-top: 0.25rem;">{{ total_enrollments }}</div>
     </div>
-    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.25rem;">
-      <div style="font-size: 0.8rem; color: var(--admin-text-light); text-transform: uppercase;">Invoices Generated</div>
-      <div style="font-size: 1.75rem; font-weight: 700; margin-top: 0.25rem;">{{ total_invoices }}</div>
+    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.15rem;">
+      <div style="font-size: 0.75rem; color: var(--admin-text-light); text-transform: uppercase;">Total Revenue</div>
+      <div style="font-size: 1.65rem; font-weight: 700; margin-top: 0.25rem; color: #16a34a;">&#8377;{{ total_revenue }}</div>
     </div>
-    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.25rem;">
-      <div style="font-size: 0.8rem; color: var(--admin-text-light); text-transform: uppercase;">Pending Reminders</div>
-      <div style="font-size: 1.75rem; font-weight: 700; margin-top: 0.25rem;">{{ pending_reminders }}</div>
+    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.15rem;">
+      <div style="font-size: 0.75rem; color: var(--admin-text-light); text-transform: uppercase;">Paid / Invoices</div>
+      <div style="font-size: 1.65rem; font-weight: 700; margin-top: 0.25rem;">{{ total_paid }} / {{ total_invoices }}</div>
+    </div>
+    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.15rem;">
+      <div style="font-size: 0.75rem; color: var(--admin-text-light); text-transform: uppercase;">Pending Reminders</div>
+      <div style="font-size: 1.65rem; font-weight: 700; margin-top: 0.25rem;">{{ pending_reminders }}</div>
     </div>
   </div>
 
-  <!-- Recent Reminders & Notification Logs -->
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1.25rem;">
+  <!-- Enrollments & Payments -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.25rem; margin-bottom: 1.25rem;">
+    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.25rem;">
+      <h3 style="margin: 0 0 1rem; font-size: 1.05rem;">Recent Enrollments &amp; Progress</h3>
+      <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+        <thead>
+          <tr style="text-align: left; border-bottom: 1px solid var(--admin-border);">
+            <th style="padding: 0.5rem 0;">Student</th>
+            <th>Course</th>
+            <th>Progress</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for enr in enrollments %}
+          <tr style="border-bottom: 1px solid var(--admin-border);">
+            <td style="padding: 0.5rem 0;">{{ enr.student }}</td>
+            <td>{{ enr.course }}</td>
+            <td>{{ enr.progress_percent }}%</td>
+            <td>{{ enr.status }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" style="padding: 0.75rem 0; color: var(--admin-text-light);">No enrollments yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.25rem;">
+      <h3 style="margin: 0 0 1rem; font-size: 1.05rem;">Payments &amp; Invoices</h3>
+      <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+        <thead>
+          <tr style="text-align: left; border-bottom: 1px solid var(--admin-border);">
+            <th style="padding: 0.5rem 0;">Order ID</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Invoice</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in payments %}
+          <tr style="border-bottom: 1px solid var(--admin-border);">
+            <td style="padding: 0.5rem 0;">{{ p.gateway_order_id }}</td>
+            <td>&#8377;{{ p.amount }}</td>
+            <td>{{ p.status }}</td>
+            <td>{% if p.invoice %}{{ p.invoice.invoice_number }}{% else %}-{% endif %}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" style="padding: 0.75rem 0; color: var(--admin-text-light);">No payment transactions yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Scheduled Reminders & Notification Logs -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.25rem;">
     <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.25rem;">
       <h3 style="margin: 0 0 1rem; font-size: 1.05rem;">Scheduled Reminders</h3>
       <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">

@@ -1,204 +1,167 @@
 {% extends 'admin/layout/base.html' %}
-{% block title %}Instructor Dashboard | Production LMS{% endblock %}
+{% block title %}Instructor Dashboard | NextGen LMS{% endblock %}
 
 {% block extra_css %}
 <style>
-    .stat-card {
-        background: var(--admin-surface);
-        border-radius: 1rem;
-        padding: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-        border: 1px solid var(--admin-border);
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .stat-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-    }
-    .stat-info h3 {
-        font-size: 11px;
-        color: var(--admin-text-light);
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        margin-bottom: 0.5rem;
-    }
-    .stat-info h2 {
-        font-size: 12px;
-        font-weight: 700;
-        color: var(--admin-text-main);
-    }
-    .stat-icon {
-        width: 55px;
-        height: 55px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 12px;
-    }
-    .icon-blue { background: #e0e7ff; color: #4f46e5; }
-    .icon-green { background: #dcfce7; color: #16a34a; }
-    .icon-purple { background: #f3e8ff; color: #9333ea; }
-    .icon-orange { background: #ffedd5; color: #ea580c; }
-    .dashboard-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        gap: 12px;
-        margin-bottom: 2rem;
-    }
-    .content-grid {
-        display: grid;
-        grid-template-columns: 2fr 1fr;
-        gap: 12px;
-    }
-    @media (max-width: 992px) {
-        .content-grid { grid-template-columns: 1fr; }
-    }
-    .admin-table {
-        width: 100%;
-        border-collapse: collapse;
-    }
-    .admin-table th, .admin-table td {
-        padding: 1rem;
-        text-align: left;
-        border-bottom: 1px solid var(--admin-border);
-    }
-    .admin-table th {
-        font-weight: 600;
-        color: var(--admin-text-light);
-        background: #f9fafb;
-    }
+  .inst-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1.25rem; }
+  @media (max-width: 1024px) { .inst-grid { grid-template-columns: 1fr; } }
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1.25rem; }
+  @media (max-width: 640px) { .kpi-grid { grid-template-columns: 1fr; } }
+  .edu-card { background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 14px; padding: 1.25rem; }
+  .edu-kpi { display: flex; align-items: center; justify-content: space-between; }
+  .edu-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
 </style>
 {% endblock %}
 
 {% block content %}
-<div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center;">
+<div style="padding: 1.5rem;">
+  <!-- Top Bar -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
     <div>
-        <h1 style="font-size: 12px; font-weight: 700; color: var(--admin-text-main)">Instructor Dashboard</h1>
-        <p style="color: var(--admin-text-light); font-size: 11px">Welcome, {{ request.user.first_name }}! Here's your teaching overview.</p>
+      <h2 style="margin: 0; font-size: 1.45rem; font-weight: 700;">Good Day, {{ request.user.get_full_name|default:request.user.email }} 👋</h2>
+      <p style="margin: 0.2rem 0 0; color: var(--admin-text-light); font-size: 0.88rem;">Instructor Teaching &amp; Revenue Overview</p>
     </div>
-    <a href="{% url 'course_create' %}" style="background: var(--admin-primary); color: white; text-decoration: none; padding: 0.6rem 12px; border-radius: 0.5rem; font-weight: 600; box-shadow: 0 4px 6px rgba(79, 70, 229, 0.2);">
-        <i class="fa-solid fa-plus"></i> Create New Course
-    </a>
+    <div style="display: flex; gap: 0.65rem;">
+      <a href="{% url 'course_create' %}" style="padding: 0.55rem 1.1rem; border-radius: 10px; background: #1e7f5c; color: #fff; text-decoration: none; font-weight: 600; font-size: 0.85rem;">
+        <i class="fa-solid fa-video"></i> + New Course
+      </a>
+      <a href="{% url 'automation_dashboard' %}" style="padding: 0.55rem 1.1rem; border-radius: 10px; background: #0f172a; color: #fff; text-decoration: none; font-weight: 600; font-size: 0.85rem;">
+        <i class="fa-solid fa-bolt"></i> Reminders
+      </a>
+    </div>
+  </div>
+
+  <div class="inst-grid">
+    <!-- Left Column -->
+    <div>
+      <div class="kpi-grid">
+        <div class="edu-card edu-kpi">
+          <div>
+            <div style="font-size: 0.78rem; color: var(--admin-text-light);">Total Revenue</div>
+            <div style="font-size: 1.6rem; font-weight: 700; margin-top: 0.2rem;">&#8377;{{ total_revenue }}</div>
+          </div>
+          <div class="edu-icon" style="background: #dcfce7; color: #16a34a;"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+        </div>
+        <div class="edu-card edu-kpi">
+          <div>
+            <div style="font-size: 0.78rem; color: var(--admin-text-light);">Total Students</div>
+            <div style="font-size: 1.6rem; font-weight: 700; margin-top: 0.2rem;">{{ total_students }}</div>
+          </div>
+          <div class="edu-icon" style="background: #dbeafe; color: #2563eb;"><i class="fa-solid fa-users"></i></div>
+        </div>
+        <div class="edu-card edu-kpi">
+          <div>
+            <div style="font-size: 0.78rem; color: var(--admin-text-light);">My Courses</div>
+            <div style="font-size: 1.6rem; font-weight: 700; margin-top: 0.2rem;">{{ total_courses }}</div>
+          </div>
+          <div class="edu-icon" style="background: #fef3c7; color: #d97706;"><i class="fa-solid fa-book-open"></i></div>
+        </div>
+        <div class="edu-card edu-kpi">
+          <div>
+            <div style="font-size: 0.78rem; color: var(--admin-text-light);">Active Courses</div>
+            <div style="font-size: 1.6rem; font-weight: 700; margin-top: 0.2rem; color: #16a34a;">{{ active_courses }}</div>
+          </div>
+          <div class="edu-icon" style="background: #e0e7ff; color: #4f46e5;"><i class="fa-solid fa-circle-check"></i></div>
+        </div>
+      </div>
+
+      <!-- Revenue Chart -->
+      <div class="edu-card" style="margin-bottom: 1.25rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+          <h3 style="margin: 0; font-size: 1.05rem;">Revenue &amp; Enrollment Trend</h3>
+          <span style="font-size: 0.78rem; color: var(--admin-text-light);">Last 6 Months</span>
+        </div>
+        <canvas id="instructorRevenueChart" height="110"></canvas>
+      </div>
+
+      <!-- Recent Enrollments -->
+      <div class="edu-card">
+        <h3 style="margin: 0 0 0.85rem; font-size: 1.05rem;">Recent Student Enrollments</h3>
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+          <thead>
+            <tr style="text-align: left; border-bottom: 1px solid var(--admin-border);">
+              <th style="padding: 0.5rem 0;">Student</th>
+              <th>Course</th>
+              <th>Progress</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for enr in recent_enrollments %}
+            <tr style="border-bottom: 1px solid var(--admin-border);">
+              <td style="padding: 0.55rem 0; font-weight: 600;">{{ enr.student }}</td>
+              <td>{{ enr.course }}</td>
+              <td>{{ enr.progress_percent }}%</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" style="padding: 0.75rem 0; color: var(--admin-text-light);">No students enrolled yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+      <!-- Earnings Highlight Card -->
+      <div style="background: linear-gradient(135deg, #1e7f5c, #14533d); color: #fff; border-radius: 14px; padding: 1.35rem;">
+        <div style="font-size: 0.85rem; opacity: 0.9;">Your Earnings</div>
+        <div style="font-size: 2rem; font-weight: 700; margin: 0.35rem 0;">&#8377;{{ total_revenue }}</div>
+        <div style="font-size: 0.8rem; opacity: 0.85;">Available from {{ total_students }} enrolled student(s)</div>
+      </div>
+
+      <!-- Top Performing Courses -->
+      <div class="edu-card">
+        <h3 style="margin: 0 0 0.85rem; font-size: 1.05rem;">My Courses</h3>
+        {% for c in courses %}
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid var(--admin-border);">
+          <div>
+            <a href="{% url 'course_detail_admin' c.pk %}" style="font-weight: 600; color: var(--admin-text-main); text-decoration: none; font-size: 0.88rem;">{{ c.course_title }}</a>
+            <div style="font-size: 0.75rem; color: var(--admin-text-light);">{{ c.course_status|title }}</div>
+          </div>
+          <span style="font-size: 0.75rem; font-weight: 600; color: {% if c.is_active %}#16a34a{% else %}#dc2626{% endif %};">
+            {% if c.is_active %}Active{% else %}Disabled{% endif %}
+          </span>
+        </div>
+        {% empty %}
+        <p style="color: var(--admin-text-light); font-size: 0.85rem; margin: 0;">No courses yet.</p>
+        {% endfor %}
+      </div>
+
+      <!-- Course Stat Doughnut -->
+      <div class="edu-card">
+        <h3 style="margin: 0 0 0.85rem; font-size: 1.05rem;">Course Status</h3>
+        <canvas id="courseStatChart" height="170"></canvas>
+      </div>
+    </div>
+  </div>
 </div>
 
-<div class="dashboard-grid">
-    <div class="stat-card">
-        <div class="stat-info">
-            <h3>My Courses</h3>
-            <h2>12</h2>
-        </div>
-        <div class="stat-icon icon-blue"><i class="fa-solid fa-chalkboard-teacher"></i></div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-info">
-            <h3>Total Students</h3>
-            <h2>845</h2>
-        </div>
-        <div class="stat-icon icon-purple"><i class="fa-solid fa-users"></i></div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-info">
-            <h3>Total Earnings</h3>
-            <h2>₹1,24,000</h2>
-        </div>
-        <div class="stat-icon icon-green"><i class="fa-solid fa-wallet"></i></div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-info">
-            <h3>Avg Rating</h3>
-            <h2>4.8 <i class="fa-solid fa-star" style="font-size:14px;"></i></h2>
-        </div>
-        <div class="stat-icon icon-orange"><i class="fa-solid fa-star"></i></div>
-    </div>
-</div>
-
-<div class="content-grid">
-    <!-- Earnings Analytics -->
-    <div class="card" style="margin-bottom: 0">
-        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
-            <h3 style="font-size: 12px; font-weight: 600">Earnings Overview</h3>
-        </div>
-        <div style="position: relative; height: 300px; width: 100%;">
-            <canvas id="earningsChart"></canvas>
-        </div>
-    </div>
-
-    <!-- Recent Enrollments -->
-    <div class="card" style="margin-bottom: 0">
-        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
-            <h3 style="font-size: 12px; font-weight: 600">Recent Enrollments</h3>
-        </div>
-        <div style="overflow-x: auto">
-            <table class="admin-table">
-                <thead>
-                    <tr>
-                        <th>Student</th>
-                        <th>Course</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>
-                            <div style="font-weight: 500; color: var(--admin-text-main)">Arjun Patel</div>
-                            <div style="font-size: 11px; color: var(--admin-text-light)">arjun@gmail.com</div>
-                        </td>
-                        <td style="font-size: 11px;">Full Stack Bootcamp</td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <div style="font-weight: 500; color: var(--admin-text-main)">Sneha R</div>
-                            <div style="font-size: 11px; color: var(--admin-text-light)">sneha@yahoo.com</div>
-                        </td>
-                        <td style="font-size: 11px;">Data Science Pro</td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <div style="font-weight: 500; color: var(--admin-text-main)">Rahul Verma</div>
-                            <div style="font-size: 11px; color: var(--admin-text-light)">rahul.v@gmail.com</div>
-                        </td>
-                        <td style="font-size: 11px;">Python Basics</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-</div>
-{% endblock %}
-
-{% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    const ctx = document.getElementById("earningsChart").getContext("2d");
-    let gradient = ctx.createLinearGradient(0, 0, 0, 300);
-    gradient.addColorStop(0, "rgba(22, 163, 74, 0.4)"); 
-    gradient.addColorStop(1, "rgba(22, 163, 74, 0.0)");
+  new Chart(document.getElementById('instructorRevenueChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+      datasets: [{
+        label: 'Revenue (₹)',
+        data: [0, 0, 0, 0, 0, {{ total_revenue|default:0 }}],
+        backgroundColor: '#1e7f5c',
+        borderRadius: 6
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+  });
 
-    new Chart(ctx, {
-        type: "line",
-        data: {
-            labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"],
-            datasets: [{
-                label: "Earnings (₹)",
-                data: [15000, 22000, 18000, 32000, 28000, 40000, 35000],
-                borderColor: "#16a34a",
-                backgroundColor: gradient,
-                borderWidth: 3,
-                fill: true,
-                tension: 0.4, 
-            }]
-        },
-        options: {
-            responsive: true, maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-                y: { beginAtZero: true, grid: { borderDash: [4, 4] } },
-                x: { grid: { display: false } }
-            }
-        }
-    });
+  new Chart(document.getElementById('courseStatChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Active', 'Other'],
+      datasets: [{
+        data: [{{ active_courses|default:0 }}, {{ total_courses|default:0 }}],
+        backgroundColor: ['#1e7f5c', '#e2c792']
+      }]
+    },
+    options: { responsive: true, cutout: '68%' }
+  });
 </script>
 {% endblock %}

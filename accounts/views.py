@@ -358,7 +358,18 @@ def api_send_otp(request):
             print(f"\n======================================")
             print(f" OTP for {user.email} is: {otp} ")
             print(f"======================================\n")
-            
+
+            # Dispatch OTP via Email and SMS
+            from django.template.loader import render_to_string
+            from automation.services import NotificationDispatcher
+            otp_message = f"Your NextGen LMS login OTP is {otp}. Do not share it with anyone."
+            otp_html = render_to_string('emails/otp_email.html', {'user': user, 'otp': otp})
+            if user.email:
+                NotificationDispatcher.send_email(user.email, "NextGen LMS Login OTP", otp_message, html_message=otp_html)
+            phone = getattr(user, 'phone', '') or getattr(user, 'mobile', '')
+            if phone:
+                NotificationDispatcher.send_sms(phone, otp_message)
+
             return JsonResponse({'status': 'success', 'message': 'OTP sent successfully to your registered device.'})
         except Exception as e:
             return JsonResponse({'status': 'error', 'message': str(e)})

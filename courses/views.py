@@ -326,3 +326,28 @@ def verify_certificate_public(request, certificate_id):
     """
     cert = get_object_or_404(Certificate, certificate_id=certificate_id)
     return render(request, 'admin/courses/verify_certificate.html', {'cert': cert})
+
+
+def toggle_course_active(request, pk):
+    course = get_object_or_404(Course, pk=pk)
+    course.is_active = not course.is_active
+    if request.user.is_authenticated:
+        course.updated_by = request.user
+    course.save(update_fields=['is_active', 'updated_by', 'updated_at'])
+    state = "enabled" if course.is_active else "disabled"
+    messages.success(request, f"Course '{course.course_title}' has been {state}.")
+    return redirect(request.META.get('HTTP_REFERER', 'course_list'))
+
+
+def course_detail_admin(request, pk):
+    course = get_object_or_404(
+        Course.objects.select_related('course_category', 'course_instructor', 'created_by', 'updated_by'),
+        pk=pk,
+    )
+    enrollments = course.lms_enrollments.select_related('student').all()
+    total_lessons = sum(section.lessons.count() for section in course.sections.all())
+    return render(request, 'admin/courses/course_detail.html', {
+        'course': course,
+        'enrollments': enrollments,
+        'total_lessons': total_lessons,
+    })

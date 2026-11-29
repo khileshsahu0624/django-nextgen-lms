@@ -14,7 +14,23 @@ class PaymentGatewayService:
 
     @staticmethod
     def create_order(enrollment: Enrollment, amount, currency='INR', gateway='RAZORPAY') -> PaymentTransaction:
+        key_id = getattr(settings, 'RAZORPAY_KEY_ID', '')
+        key_secret = getattr(settings, 'RAZORPAY_KEY_SECRET', '')
         order_id = f"order_{uuid.uuid4().hex[:14]}"
+
+        if gateway == 'RAZORPAY' and key_id and key_secret:
+            try:
+                import razorpay
+                client = razorpay.Client(auth=(key_id, key_secret))
+                rzp_order = client.order.create({
+                    'amount': int(float(amount) * 100),
+                    'currency': currency,
+                    'payment_capture': 1,
+                })
+                order_id = rzp_order.get('id', order_id)
+            except Exception:
+                pass
+
         return PaymentTransaction.objects.create(
             enrollment=enrollment,
             amount=amount,
@@ -53,7 +69,7 @@ class NotificationDispatcher:
     """Dispatches multi-channel alerts via WhatsApp, SMS, and SMTP Email."""
 
     @staticmethod
-    def send_email(recipient_email: str, subject: str, message: str) -> NotificationLog:
+    def send_email(recipient_email: str, subject: str, message: str, html_message: str = None) -> NotificationLog:
         if not recipient_email:
             return NotificationLog.objects.create(
                 recipient='unknown',
@@ -69,6 +85,7 @@ class NotificationDispatcher:
                 message=message,
                 from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@nextgenlms.local'),
                 recipient_list=[recipient_email],
+                html_message=html_message,
                 fail_silently=False,
             )
             return NotificationLog.objects.create(

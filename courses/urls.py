@@ -7,7 +7,8 @@ from .views import (
     LessonCreateView, LessonUpdateView, LessonDeleteView,
     PendingApprovalsListView, approve_course, reject_course,
     AssetLibraryListView, AssetUploadView, AssetDeleteView,
-    CertificateListView, CertificateCreateView, toggle_certificate_validity, verify_certificate_public
+    CertificateListView, CertificateCreateView, toggle_certificate_validity, verify_certificate_public,
+    toggle_course_active, course_detail_admin,
 )
 
 urlpatterns = [
@@ -16,6 +17,8 @@ urlpatterns = [
     path('create/', CourseCreateView.as_view(), name='course_create'),
     path('update/<int:pk>/', CourseUpdateView.as_view(), name='course_update'),
     path('delete/<int:pk>/', CourseDeleteView.as_view(), name='course_delete'),
+    path('<int:pk>/detail/', course_detail_admin, name='course_detail_admin'),
+    path('<int:pk>/toggle-active/', toggle_course_active, name='toggle_course_active'),
     
     # Curriculum Builder
     path('<int:pk>/curriculum/', CourseCurriculumView.as_view(), name='course_curriculum'),

@@ -137,6 +137,22 @@ STATICFILES_DIRS = [
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
+# Payment Gateway (Razorpay)
+from decouple import config
+RAZORPAY_KEY_ID = config('RAZORPAY_KEY_ID', default='')
+RAZORPAY_KEY_SECRET = config('RAZORPAY_KEY_SECRET', default='')
+PAYMENT_GATEWAY_SECRET = config('PAYMENT_GATEWAY_SECRET', default=RAZORPAY_KEY_SECRET or 'dev_payment_secret')
+
+# Email (SMTP - Brevo)
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = config('EMAIL_HOST', default='smtp-relay.brevo.com')
+EMAIL_PORT = config('EMAIL_PORT', default=587, cast=int)
+EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=True, cast=bool)
+EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
+EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
+_raw_from_email = config('DEFAULT_FROM_EMAIL', default=EMAIL_HOST_USER or 'noreply@nextgenlms.local')
+DEFAULT_FROM_EMAIL = _raw_from_email if '<' in _raw_from_email else f'NextGen LMS <{_raw_from_email}>'
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 
