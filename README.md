@@ -1,14 +1,32 @@
-# Django NextGen LMS
+# NextGen LMS — Learning Management System with Multi-Channel Automation
 
-A modern, production-ready Learning Management System built with Django. This platform features a stunning glassmorphism frontend, passwordless OTP authentication, Role-Based Access Control (RBAC), and a premium SaaS-level admin dashboard with comprehensive analytics.
+A full-stack Learning Management System (LMS) built with **Python, Django, Django REST Framework (DRF), and MySQL**, featuring course management, student enrollment, progress tracking, secure payment gateway integration for automated fee collection & invoicing, and a multi-channel automated reminder engine (WhatsApp, SMS, and SMTP Email).
 
-## ✨ Features
+## ✨ Key Features
 
-- **Modern UI/UX**: Premium frontend design featuring glassmorphism and modern CSS.
-- **Secure Authentication**: Custom user model with passwordless OTP-based login (sent via terminal/email).
-- **Role-Based Access Control (RBAC)**: Manage Students, Instructors, and Admin staff with precise permissions.
-- **Enterprise Dashboard**: Built-in production-grade admin panel with Chart.js analytics, responsive sidebar, and data tables.
-- **Fully RESTful API integrations**: Frontend modals communicate securely with Django backend via `fetch` API.
+- **Course Management & Progress Tracking**: Structured courses, sections, lessons, downloadable resources, media assets, and automated certificate generation.
+- **Student Enrollment & RBAC**: Role-Based Access Control (Students, Instructors, Admin Staff) with custom user model and passwordless OTP authentication.
+- **Payment Gateway & Automated Invoicing**: Secure fee collection workflow with automated invoice generation and payment status tracking.
+- **Multi-Channel Automated Reminder Engine**: Scheduled class and fee alerts delivered via **WhatsApp, SMS, and SMTP Email** APIs.
+- **RESTful APIs (DRF & JWT)**: Token-authenticated endpoints with OpenAPI/Swagger documentation (`drf-spectacular`).
+- **Enterprise Admin Dashboard**: Production-grade SaaS admin panel with Chart.js analytics, responsive sidebar, and data tables.
+- **Modern UI/UX**: Glassmorphism frontend design with modular HTML5, CSS3, and Vanilla JS.
+
+## 🛠 Tech Stack
+
+- **Backend:** Python, Django 4.2+, Django REST Framework (DRF), SimpleJWT
+- **Database:** MySQL (`mysqlclient` / `PyMySQL`)
+- **APIs & Automation:** WhatsApp API, SMS API, SMTP Email, Payment Gateway
+- **Frontend:** HTML5, CSS3, Vanilla JavaScript, Chart.js, FontAwesome
+
+## 📁 Project Structure
+
+- `accounts/` — Custom user authentication, OTP verification, RBAC permissions, and user management views.
+- `courses/` — Course categories, courses, sections, lessons, resources, media assets, and certificates.
+- `students/` — Student profiles, enrollment, and progress tracking.
+- `website/` — Public-facing LMS pages, course catalog, and UI routing.
+- `student_project/` — Core Django settings, URL routing, and WSGI/ASGI configuration.
+- `templates/` — Frontend (`user/`) and admin dashboard (`admin/`) HTML templates.
 
 ## 🚀 Quick Start Setup
 
@@ -21,7 +39,7 @@ A modern, production-ready Learning Management System built with Django. This pl
 2. **Set up Virtual Environment:**
    ```bash
    python -m venv venv
-   source venv/Scripts/activate  # On Windows
+   source venv/Scripts/activate  # On Windows (Git Bash)
    ```
 
 3. **Install Dependencies:**
@@ -29,8 +47,9 @@ A modern, production-ready Learning Management System built with Django. This pl
    pip install -r requirements.txt
    ```
 
-4. **Database Setup (MySQL required):**
+4. **Database Setup (MySQL):**
    - Ensure MySQL is running and a database named `student_db` exists.
+   - Configure your environment variables (`.env`) for MySQL, SMTP, Payment Gateway, and WhatsApp/SMS APIs.
    - Run migrations:
      ```bash
      python manage.py makemigrations
@@ -42,33 +61,3 @@ A modern, production-ready Learning Management System built with Django. This pl
    python manage.py runserver
    ```
    Navigate to `http://127.0.0.1:8000/` in your browser.
-
-## 📁 Project Structure
-
-- `accounts/` - Custom User authentication, OTP logic, API endpoints, and RBAC views.
-- `website/` - Public frontend views and UI routing.
-- `students/` - Student-specific logic and models.
-- `templates/`
-  - `user/` - Frontend HTML components (glassmorphism layouts, modals).
-  - `admin/` - Premium backend dashboard HTML (sidebar, header, analytics).
-
-## 🛠 Tech Stack
-- **Backend:** Python, Django 4.2+
-- **Database:** MySQL
-- **Frontend:** HTML5, CSS3 Variables, Vanilla JS, FontAwesome
-- **Analytics:** Chart.js
-
-# 1. Switch to the main branch
-git checkout main
-
-# 2. Pull latest changes from GitHub (just to be safe)
-git pull origin main
-
-# 3. Merge your code from the 'khilesh' branch into main
-git merge khilesh
-
-# 4. Push the merged code to GitHub
-git push origin main
-
-# 5. Switch back to your working branch so you can keep coding!
-git checkout khilesh
