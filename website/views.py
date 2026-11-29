@@ -34,7 +34,7 @@ def role_required(allowed_roles):
                 return view_func(request, *args, **kwargs)
                 
             role_name = request.user.role.name.lower() if hasattr(request.user, 'role') and request.user.role else ''
-            if any(role.lower() in role_name for role in allowed_roles):
+            if any(r in role_name for r in ['admin', 'superadmin']) or any(role.lower() in role_name for role in allowed_roles):
                 return view_func(request, *args, **kwargs)
                 
             messages.error(request, "Access Denied: You do not have permission to view that dashboard.")
@@ -55,8 +55,6 @@ def dashboard_view(request):
 
 @login_required(login_url='/')
 @role_required(['admin', 'superadmin', 'manager', 'head'])
-@login_required(login_url='/')
-@role_required(['admin'])
 def admin_dashboard(request):
     from django.db.models import Sum
     from accounts.models import CustomUser

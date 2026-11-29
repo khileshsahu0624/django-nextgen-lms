@@ -59,10 +59,10 @@
         </div>
       </div>
 
-      <!-- Continue Learning -->
-      <div class="lumi-card">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-          <h3 style="margin: 0; font-size: 1.05rem;">Continue Learning</h3>
+      <!-- Continue Learning / My Learning -->
+      <div id="my-learning" class="lumi-card">
+        <div id="continue-learning" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h3 style="margin: 0; font-size: 1.05rem;">My Learning &amp; Continue Learning</h3>
           <a href="{% url 'landing_page' %}" style="font-size: 0.8rem; color: #6366f1; text-decoration: none; font-weight: 600;">Browse All &rarr;</a>
         </div>
         <div class="course-cards-grid">
@@ -83,8 +83,8 @@
         </div>
       </div>
 
-      <!-- Quick Stats -->
-      <div class="quick-stats-grid">
+      <!-- Quick Stats / My Progress -->
+      <div id="progress" class="quick-stats-grid">
         <div class="lumi-card">
           <div style="font-size: 0.75rem; color: var(--admin-text-light);">Courses Enrolled</div>
           <div style="font-size: 1.5rem; font-weight: 700; margin-top: 0.2rem;">{{ total_enrolled }}</div>
@@ -116,8 +116,8 @@
       </div>
 
       <!-- Upcoming Alerts / Today's Plan -->
-      <div class="lumi-card">
-        <h3 style="margin: 0 0 0.85rem; font-size: 1rem;">Upcoming Alerts &amp; Plan</h3>
+      <div id="schedule" class="lumi-card">
+        <h3 id="live-classes" style="margin: 0 0 0.85rem; font-size: 1rem;">Schedule &amp; Upcoming Alerts</h3>
         {% for r in reminders %}
         <div style="padding: 0.55rem 0; border-bottom: 1px solid var(--admin-border); font-size: 0.82rem;">
           <div style="font-weight: 600;">{{ r.subject }}</div>
@@ -139,6 +139,20 @@
         {% empty %}
         <p style="color: var(--admin-text-light); font-size: 0.82rem; margin: 0;">No invoices yet.</p>
         {% endfor %}
+      </div>
+
+      <!-- Assessments, Certificates & Support -->
+      <div id="assignments" class="lumi-card">
+        <h3 id="quizzes" style="margin: 0 0 0.5rem; font-size: 1rem;">Assignments &amp; Quizzes</h3>
+        <p style="color: var(--admin-text-light); font-size: 0.82rem; margin: 0;">No pending assignments or quizzes right now.</p>
+      </div>
+      <div id="certificates" class="lumi-card">
+        <h3 id="wishlist" style="margin: 0 0 0.5rem; font-size: 1rem;">Certificates &amp; Wishlist</h3>
+        <p style="color: var(--admin-text-light); font-size: 0.82rem; margin: 0;">Complete a course (100%) to unlock your certificate.</p>
+      </div>
+      <div id="discussions" class="lumi-card">
+        <h3 id="support" style="margin: 0 0 0.5rem; font-size: 1rem;">Discussions &amp; Support</h3>
+        <p style="color: var(--admin-text-light); font-size: 0.82rem; margin: 0;">Need help? Contact your instructor or support team.</p>
       </div>
     </div>
   </div>

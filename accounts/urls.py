@@ -7,6 +7,8 @@ urlpatterns = [
     path('admin/users/create/', views.UserCreateView.as_view(), name='user_create'),
     path('admin/users/<int:pk>/update/', views.UserUpdateView.as_view(), name='user_update'),
     path('admin/users/<int:pk>/delete/', views.UserDeleteView.as_view(), name='user_delete'),
+    path('admin/users/<int:pk>/impersonate/', views.admin_impersonate_user, name='admin_impersonate_user'),
+    path('admin/users/stop-impersonate/', views.admin_stop_impersonate, name='admin_stop_impersonate'),
 
     # Role CRUD (Groups)
     path('admin/roles/', views.RoleListView.as_view(), name='role_list'),

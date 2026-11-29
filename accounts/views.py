@@ -644,3 +644,30 @@ class StudentDeleteView(AdminRequiredMixin, SuccessMessageMixin, DeleteView):
     success_url = reverse_lazy('student_list')
     success_message = "Student deleted successfully!"
 
+
+
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404
+
+@login_required
+def admin_impersonate_user(request, pk):
+    role_name = request.user.role.name.lower() if hasattr(request.user, 'role') and request.user.role else ''
+    if not (request.user.is_superuser or any(r in role_name for r in ['admin', 'superadmin'])):
+        messages.error(request, "Access Denied: Only Admins can directly log in as another user.")
+        return redirect('dashboard')
+
+    target_user = get_object_or_404(CustomUser, pk=pk)
+    request.session['impersonator_id'] = request.user.id
+    login(request, target_user, backend='django.contrib.auth.backends.ModelBackend')
+    messages.success(request, f"Logged in directly as {target_user.email}.")
+    return redirect('dashboard')
+
+
+@login_required
+def admin_stop_impersonate(request):
+    impersonator_id = request.session.pop('impersonator_id', None)
+    if impersonator_id:
+        admin_user = get_object_or_404(CustomUser, pk=impersonator_id)
+        login(request, admin_user, backend='django.contrib.auth.backends.ModelBackend')
+        messages.success(request, f"Returned to Admin account ({admin_user.email}).")
+    return redirect('dashboard')

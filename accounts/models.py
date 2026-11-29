@@ -169,3 +169,14 @@ class FhMenu(models.Model):
     def __str__(self):
         return self.menu_name or f"Menu {self.menu_id}"
 
+
+
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+
+@receiver(post_save, sender=Module)
+def auto_assign_module_to_admin(sender, instance, created, **kwargs):
+    if created:
+        admin_roles = Role.objects.filter(name__iregex=r'^(admin|superadmin|super admin)$')
+        for r in admin_roles:
+            RolePermission.objects.get_or_create(role=r, module=instance)
